@@ -95,7 +95,9 @@ try {
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
   const camera=new THREE.PerspectiveCamera(40,1,size/300,size*15);
-  const viewDirection=new THREE.Vector3(-.85,.42,-.93).normalize();
+  const elevation=THREE.MathUtils.degToRad(30);
+  const startDirection=new THREE.Vector3(-.85,Math.hypot(.85,.93)*Math.tan(elevation),-.93).normalize();
+  const viewDirection=startDirection.clone();
   camera.position.copy(viewDirection).multiplyScalar(size);
   const viewFill=new THREE.DirectionalLight('#edf3ff',.95);
   viewFill.target.position.set(0,0,-1);
@@ -104,10 +106,21 @@ try {
   const controls=new OrbitControls(camera,renderer.domElement);
   let current=0, target=0;
   let autoFrame=true, assembledFrame, explodedFrame;
-  const right=new THREE.Vector3(0,1,0).cross(viewDirection).normalize();
+  const worldUp=new THREE.Vector3(0,1,0);
+  const right=worldUp.clone().cross(viewDirection).normalize();
   const up=viewDirection.clone().cross(right);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const idleDelay=8000;
+  let interacting=false, resumeAt=0, previousTime;
+  function deferOrbit(){resumeAt=performance.now()+idleDelay;}
   controls.enableDamping=true;
-  controls.addEventListener('start',()=>{autoFrame=false;});
+  controls.autoRotateSpeed=.75;
+  controls.addEventListener('start',()=>{
+    autoFrame=false;
+    interacting=true;
+    controls.autoRotate=false;
+  });
+  controls.addEventListener('end',()=>{interacting=false;deferOrbit();});
   function frame(){
     const blend=THREE.MathUtils.lerp;
     const distance=blend(assembledFrame.distance,explodedFrame.distance,current);
@@ -120,6 +133,11 @@ try {
     renderer.setSize(host.clientWidth,host.clientHeight);
     camera.aspect=host.clientWidth/host.clientHeight;
     camera.updateProjectionMatrix();
+    fitView();
+  }
+  function fitView(){
+    right.crossVectors(worldUp,viewDirection).normalize();
+    up.crossVectors(viewDirection,right);
     const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.80;
     const horizontal=vertical*camera.aspect;
     const point=new THREE.Vector3();
@@ -156,19 +174,35 @@ try {
     if(autoFrame) frame();
   }
   new ResizeObserver(resize).observe(host); resize();
-  function update(value){target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Reassemble':'Explode';}
+  function update(value){deferOrbit();target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Reassemble':'Explode';}
   slider.addEventListener('input',()=>update(Number(slider.value)/100));
   toggle.addEventListener('click',()=>update(target>0?0:1));
-  reset.addEventListener('click',()=>{controls.reset();autoFrame=true;frame();});
+  reset.addEventListener('click',()=>{
+    deferOrbit();
+    controls.autoRotate=false;
+    controls.reset();
+    viewDirection.copy(startDirection);
+    autoFrame=true;
+    fitView();
+  });
   for(const button of [slider,toggle,reset]) button.disabled=false;
   status.textContent=items.length+' components loaded';
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  renderer.setAnimationLoop(()=>{
+  renderer.setAnimationLoop(time=>{
+    const elapsed=previousTime===undefined?0:Math.min((time-previousTime)/1000,.05);
+    previousTime=time;
+    const orbit=!reduced.matches&&!interacting&&performance.now()>=resumeAt;
     current=reduced.matches?target:current+(target-current)*.15;
     if(Math.abs(current-target)<.001) current=target;
     items.forEach((mesh,i)=>mesh.position.copy(offsets[i]).multiplyScalar(current));
-    if(autoFrame && assembledFrame) frame();
-    controls.update();renderer.render(scene,camera);
+    if(autoFrame && assembledFrame){
+      if(orbit && elapsed>0){
+        viewDirection.applyAxisAngle(worldUp,Math.PI*2*controls.autoRotateSpeed*elapsed/60);
+        fitView();
+      } else frame();
+    }
+    controls.autoRotate=orbit&&!autoFrame;
+    controls.enableDamping=!controls.autoRotate;
+    controls.update(elapsed);renderer.render(scene,camera);
   });
 } catch(error){status.textContent=error.message; console.error(error);}
 </script>
