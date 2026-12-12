@@ -270,7 +270,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   font-size: 1.4rem;
 }
 .page-back:is(:hover, :focus-visible) { color: var(--blue); }
-.drone-stage {
+.drone-stage, .assembly-stage {
   position: sticky;
   top: 0;
   height: max(19rem, calc(100svh - 3.6rem));
@@ -282,7 +282,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   height: 100%;
   border: 0;
 }
-.drone-sheet {
+.drone-sheet, .assembly-sheet {
   position: relative;
   z-index: 1;
   min-height: 100svh;
@@ -291,7 +291,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   border-radius: 5px 5px 0 0;
   box-shadow: 0 -.55rem 1.5rem #121e381a;
 }
-.drone-sheet-tab {
+.drone-sheet-tab, .assembly-sheet-tab {
   display: flex;
   width: fit-content;
   align-items: center;
@@ -302,9 +302,13 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   color: var(--blue);
   font-weight: 650;
 }
-.drone-sheet-tab:hover { background: var(--accent-wash); }
-.drone-sheet-content { margin-inline: auto; padding: 2rem clamp(1.1rem, 5vw, 3rem) 3rem; }
-.drone-sheet-content > .section-link { display: block; width: fit-content; margin: 2rem auto 0; }
+.drone-sheet-tab:hover, .assembly-sheet-tab:hover { background: var(--accent-wash); }
+.drone-sheet-content, .assembly-sheet-content { margin-inline: auto; padding: 2rem clamp(1.1rem, 5vw, 3rem) 3rem; }
+.drone-sheet-content > .section-link, .assembly-sheet-content > .section-link {
+  display: flex;
+  width: fit-content;
+  margin: 2rem auto 0;
+}
 .drone-sheet-content .detail-lede { max-width: 62ch; }
 .drone-photo img { width: 100%; border-radius: 3px; }
 .drone-photo figcaption { margin-top: .55rem; color: var(--muted); font-size: .875rem; }
@@ -366,6 +370,21 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .project-prose figcaption { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
 .figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
 
+.fan-stage {
+  display: grid;
+  place-items: center;
+  height: clamp(16rem, 48svh, 28rem);
+  padding: 1rem var(--gutter);
+  background: var(--media);
+  color: var(--muted);
+  text-align: center;
+}
+.fan-stage-title {
+  margin-bottom: .35rem;
+  color: var(--ink);
+  font: 700 clamp(1.45rem, 3vw, 2.1rem)/1.1 var(--display-font);
+  letter-spacing: var(--title-tracking);
+}
 .fan-study {
   display: grid;
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
@@ -401,7 +420,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   color: var(--muted);
   text-align: center;
 }
-.fan-viewer-slot { width: 100%; min-height: 10rem; aspect-ratio: 3 / 1; padding: 1rem; }
+.fan-comparison-slot { width: 100%; min-height: 10rem; aspect-ratio: 3 / 1; padding: 1rem; }
 .fan-views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap); }
 @media (max-width: 44rem) {
   .fan-study { grid-template-columns: 1fr; }

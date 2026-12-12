@@ -7,61 +7,71 @@
   <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
   <meta name="description" content="Reverse engineering a Honeywell tabletop fan in Autodesk Fusion, from the tilt stand to the curved blades.">
   <title>Honeywell Fan CAD Model | Alexander Barry</title>
-  <link rel="stylesheet" href="../../assets/style.css?v=21">
+  <link rel="stylesheet" href="../../assets/style.css?v=22">
   <script src="../../assets/back-navigation.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <a class="page-back" href="../" aria-label="Back to all projects">←</a>
-  <main id="main" class="shell detail fan-project">
-    <article>
-      <header>
-        <p class="eyebrow">Reverse engineering · 2025</p>
-        <h1 class="detail-title">Honeywell Fan CAD Model</h1>
-        <p class="detail-lede">For a CAD assignment, I took apart the Honeywell fan in my dorm and rebuilt it in Autodesk Fusion. The housing and stand gave me a place to start. The twist in the blades took the most work.</p>
-      </header>
+  <main id="main">
+    <section class="assembly-stage fan-stage" aria-label="Interactive fan model">
+      <div>
+        <p class="fan-stage-title">Interactive fan model</p>
+        <p>Fusion assembly pending.</p>
+      </div>
+    </section>
+    <article class="shell assembly-sheet">
+      <a class="assembly-sheet-tab" href="#project-details">Project details</a>
+      <div id="project-details" class="detail assembly-sheet-content">
+        <header>
+          <p class="eyebrow">Reverse engineering · 2025</p>
+          <h1 class="detail-title">Honeywell Fan CAD Model</h1>
+          <p class="detail-lede">For a CAD assignment, I took apart the Honeywell fan in my dorm and rebuilt it in Autodesk Fusion. The housing and stand gave me a place to start. The twist in the blades took the most work.</p>
+        </header>
 
-      <section class="fan-study" aria-label="How I modeled the fan">
-        <figure class="fan-reference">
-          <img src="../../assets/project-media/fan-cad.png" width="697" height="855" alt="Front and rear Fusion renders and wireframes, with photos of the Honeywell fan below for comparison">
-          <figcaption>My Fusion renders and wireframes above, the fan I measured below.</figcaption>
-        </figure>
-        <div class="project-prose fan-notes">
-          <h2>Measuring the parts</h2>
-          <p>I took the fan apart to get at surfaces I couldn’t measure through the grille. The circular housing and the two side pivots gave me reference points for the head and stand. Having the impeller out on its own also made it easier to see where each blade meets the hub and how the shape changes toward the tip.</p>
+        <section class="fan-study" aria-label="How I modeled the fan">
+          <figure class="fan-reference">
+            <img src="../../assets/project-media/fan-cad.png" width="697" height="855" alt="Front and rear Fusion renders and wireframes, with photos of the Honeywell fan below for comparison">
+            <figcaption>My Fusion renders and wireframes above, the fan I measured below.</figcaption>
+          </figure>
+          <div class="project-prose fan-notes">
+            <h2>Measuring the parts</h2>
+            <p>I took the fan apart to get at surfaces I couldn’t measure through the grille. The circular housing and the two side pivots gave me reference points for the head and stand. Having the impeller out on its own also made it easier to see where each blade meets the hub and how the shape changes toward the tip.</p>
 
-          <h2>Getting the blade shape right</h2>
-          <p>The hard part was following the blade’s curve in more than one direction. Its outline sweeps around the hub, and the surface twists as it moves out toward the tip. I worked through different spline shapes and used them as guide rails for a loft in Fusion. Adjusting the rails let me change the sweep while keeping the blade sections in place.</p>
-        </div>
-      </section>
+            <h2>Getting the blade shape right</h2>
+            <p>The hard part was following the blade’s curve in more than one direction. Its outline sweeps around the hub, and the surface twists as it moves out toward the tip. I worked through different spline shapes and used them as guide rails for a loft in Fusion. Adjusting the rails let me change the sweep while keeping the blade sections in place.</p>
+          </div>
+        </section>
 
-      <section class="fan-media-section" aria-labelledby="fan-model-title">
-        <h2 id="fan-model-title">Interactive model</h2>
-        <div class="fan-media-slot fan-viewer-slot">The Fusion assembly will go here.</div>
-      </section>
+        <section class="fan-media-section" aria-labelledby="fan-comparison-title">
+          <h2 id="fan-comparison-title">CAD and real fan</h2>
+          <div class="fan-media-slot fan-comparison-slot">Matched CAD and product images pending.</div>
+        </section>
 
-      <section class="fan-media-section" aria-labelledby="fan-views-title">
-        <h2 id="fan-views-title">CAD details</h2>
-        <p>Individual views will be added from the Fusion model.</p>
-        <div class="figure-grid fan-views">
-          <figure>
-            <div class="fan-media-slot" aria-hidden="true"></div>
-            <figcaption>Front grille and housing</figcaption>
-          </figure>
-          <figure>
-            <div class="fan-media-slot" aria-hidden="true"></div>
-            <figcaption>Rear housing and tilt pivots</figcaption>
-          </figure>
-          <figure>
-            <div class="fan-media-slot" aria-hidden="true"></div>
-            <figcaption>Exploded assembly</figcaption>
-          </figure>
-          <figure>
-            <div class="fan-media-slot" aria-hidden="true"></div>
-            <figcaption>Blade sections and loft guide rails</figcaption>
-          </figure>
-        </div>
-      </section>
+        <section class="fan-media-section" aria-labelledby="fan-views-title">
+          <h2 id="fan-views-title">CAD details</h2>
+          <p>Individual views will be added from the Fusion model.</p>
+          <div class="figure-grid fan-views">
+            <figure>
+              <div class="fan-media-slot" aria-hidden="true"></div>
+              <figcaption>Front grille and housing</figcaption>
+            </figure>
+            <figure>
+              <div class="fan-media-slot" aria-hidden="true"></div>
+              <figcaption>Rear housing and tilt pivots</figcaption>
+            </figure>
+            <figure>
+              <div class="fan-media-slot" aria-hidden="true"></div>
+              <figcaption>Exploded assembly</figcaption>
+            </figure>
+            <figure>
+              <div class="fan-media-slot" aria-hidden="true"></div>
+              <figcaption>Blade sections and loft guide rails</figcaption>
+            </figure>
+          </div>
+        </section>
+        <a class="section-link" href="#main">Back to the model</a>
+      </div>
     </article>
   </main>
   <footer class="site-footer shell">
