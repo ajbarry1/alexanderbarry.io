@@ -35,10 +35,10 @@ try {
   const data=await response.json();
   const scene=new THREE.Scene(), group=new THREE.Group();
   scene.background=new THREE.Color('#263750');
-  scene.add(group,new THREE.HemisphereLight('#e1efff','#505875',2.4));
+  scene.add(group,new THREE.HemisphereLight('#ffffff','#575757',2.4));
   const key=new THREE.DirectionalLight('#ffffff',2.7);
   key.position.set(4,7,5);scene.add(key);
-  const rim=new THREE.DirectionalLight('#a6ccff',2.0);
+  const rim=new THREE.DirectionalLight('#ffffff',1.6);
   rim.position.set(-5,3,-6);scene.add(rim);
   const materialFor=(color,roughness,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,side:THREE.DoubleSide});
   const weave=document.createElement('canvas');
@@ -46,16 +46,23 @@ try {
   const pattern=weave.getContext('2d');
   for(let y=0;y<8;y++) for(let x=0;x<8;x++){
     const warp=(x+y)%4<2;
-    pattern.fillStyle=warp?'#35393f':'#282c31';
-    pattern.fillRect(x*8,y*8,8,8);
-    pattern.fillStyle=warp?'#41454b':'#31363d';
-    if(warp) pattern.fillRect(x*8+3,y*8,1,8);
-    else pattern.fillRect(x*8,y*8+3,8,1);
+    const left=x*8, top=y*8;
+    const bundle=warp?pattern.createLinearGradient(left,top,left+8,top)
+      :pattern.createLinearGradient(left,top,left,top+8);
+    bundle.addColorStop(0,'#141414');
+    bundle.addColorStop(.3,warp?'#383838':'#292929');
+    bundle.addColorStop(.68,warp?'#414141':'#303030');
+    bundle.addColorStop(1,'#181818');
+    pattern.fillStyle=bundle;
+    pattern.fillRect(left,top,8,8);
+    pattern.fillStyle='#ffffff0c';
+    if(warp) pattern.fillRect(left+3,top,1,8);
+    else pattern.fillRect(left,top+3,8,1);
   }
   const fiberTexture=new THREE.CanvasTexture(weave);
   fiberTexture.colorSpace=THREE.SRGBColorSpace;
   fiberTexture.wrapS=fiberTexture.wrapT=THREE.RepeatWrapping;
-  const carbon=materialFor(0xffffff,.45,.15);
+  const carbon=materialFor(0x8c8c8c,.68,.06);
   carbon.map=fiberTexture;
   const standoff=materialFor(0x841f31,.32,.5);
   const plaMount=materialFor(0x16181c,.86);
@@ -74,7 +81,7 @@ try {
     let material;
     if(carbonParts.has(index)){
       const uv=[];
-      for(let i=0;i<part.p.length;i+=3) uv.push(part.p[i]/9,part.p[i+1]/9);
+      for(let i=0;i<part.p.length;i+=3) uv.push(part.p[i]/17,part.p[i+1]/17);
       geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
       material=carbon;
     } else if(standoffs.has(index)) material=standoff;
@@ -108,7 +115,7 @@ try {
   const elevation=THREE.MathUtils.degToRad(30);
   const startDirection=new THREE.Vector3(.78,Math.hypot(.78,1.15)*Math.tan(elevation),1.15).normalize();
   camera.position.copy(startDirection).multiplyScalar(size);
-  const viewFill=new THREE.DirectionalLight('#edf3ff',.95);
+  const viewFill=new THREE.DirectionalLight('#ffffff',.95);
   viewFill.target.position.set(0,0,-1);
   camera.add(viewFill,viewFill.target);
   scene.add(camera);
