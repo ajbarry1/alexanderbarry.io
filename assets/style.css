@@ -294,6 +294,29 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .drone-sheet-tab:hover { background: var(--accent-wash); }
 .drone-sheet-content { margin-inline: auto; padding: 2rem clamp(1.1rem, 5vw, 3rem) 3rem; }
 .drone-sheet-content > .section-link { display: block; width: fit-content; margin: 2rem auto 0; }
+.drone-sheet-content .detail-lede { max-width: 62ch; }
+.drone-photo img { width: 100%; border-radius: 3px; }
+.drone-photo figcaption { margin-top: .55rem; color: var(--muted); font-size: .875rem; }
+.drone-build-photo { margin-top: clamp(1.5rem, 4vw, 3rem); }
+.drone-build-photo img { aspect-ratio: 1.6; object-fit: cover; object-position: center 48%; }
+.drone-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.25rem, 4vw, 3.5rem);
+  margin-top: clamp(2.25rem, 6vw, 4rem);
+  padding-top: clamp(1.5rem, 4vw, 2.75rem);
+  border-top: 1px solid var(--line);
+}
+.drone-story h2 { font-family: var(--display-font); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; letter-spacing: var(--title-tracking); text-wrap: balance; }
+.drone-story p { margin-top: .85rem; line-height: 1.65; text-wrap: pretty; }
+@media (min-width: 48rem) {
+  .drone-story-reverse .drone-photo { grid-column: 1; grid-row: 1; }
+}
+@media (max-width: 47.99rem) {
+  .drone-story { grid-template-columns: 1fr; }
+  .drone-build-photo img { aspect-ratio: 4 / 3; }
+}
 .project-tools {
   display: flex;
   flex-wrap: wrap;

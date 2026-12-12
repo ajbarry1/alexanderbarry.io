@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1b1e22" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
   <title>Carbon-Fiber Quadcopter | Alexander Barry</title>
-  <link rel="stylesheet" href="../../assets/style.css?v=17">
+  <link rel="stylesheet" href="../../assets/style.css?v=19">
   <script src="../../assets/back-navigation.js" defer></script>
 </head>
 <body class="drone-page">
@@ -19,17 +19,41 @@
     <article class="shell drone-sheet">
       <a class="drone-sheet-tab" href="#project-details">Project details</a>
       <div id="project-details" class="detail drone-sheet-content">
-      <header>
-        <p class="eyebrow">Mechanical design · 2025</p>
-        <h1 class="detail-title">Carbon-Fiber Quadcopter</h1>
-        <p class="detail-lede">A redesign of Flippy for Cornell’s Autonomous Drone project team, with a CNC-machined carbon-fiber frame.</p>
-        <ul class="project-tools" aria-label="Tools and methods"><li>Onshape CAD</li><li>Autodesk Fusion (Manufacturing)</li></ul>
-      </header>
-      <div class="project-prose">
-        <p>After joining the Cornell Autonomous Drone project team (CUAD), my first project was to redesign a drone named Flippy that had recently broke. I was to design it in CAD so that the components could be CNCed from carbon fiber sheets, so that it would be more sturdy than the previous version which had been fully 3D-printed.</p>
-        <p>It went through several iterations and I learned a lot about designing for assembly, since the first version I made wouldn't even have been able to be assembled if we had gone ahead and machined it. I also learned how to create tooling paths on Autodesk Fusion's Manufacturing software to be used for cutting the carbon fiber with the CNC machine. Currently, I have finished machining all parts, and the electrical components and motors are in the process of being assembled onto the drone.</p>
-      </div>
-      <a class="section-link" href="#main">Back to the assembly</a>
+        <header>
+          <p class="eyebrow">Cornell Autonomous Drone · 2025</p>
+          <h1 class="detail-title">Carbon-Fiber Quadcopter</h1>
+          <p class="detail-lede">My first project on the team was to redesign Flippy’s frame after the original 3D-printed one broke. I modeled the replacement in Onshape and CNC-machined the arms and plates from carbon-fiber sheet.</p>
+        </header>
+
+        <figure class="drone-photo drone-build-photo">
+          <img src="../../assets/quadcopter-build.webp" width="1440" height="1080" loading="lazy" alt="Front view of the quadcopter on a workbench, with all four motors installed and the propellers off">
+          <figcaption>Flippy on the bench, with the camera, motors, and electronics installed.</figcaption>
+        </figure>
+
+        <section class="drone-story" aria-labelledby="frame-heading">
+          <div class="drone-story-copy">
+            <h2 id="frame-heading">Frame layout and machining</h2>
+            <p>My first revision could be drawn as a complete frame, but there was no way to put it together as designed. I went back through the assembly before machining it. The arms sit between the two lower plates, and standoffs tie the top plate to the base. I had to account for the order those parts go on and which fasteners would still be reachable.</p>
+            <p>Once the frame design was settled, I set up the toolpaths in Fusion’s Manufacturing workspace and cut the carbon-fiber parts. The join between the two lower plates is easiest to see in the exploded view above.</p>
+          </div>
+          <figure class="drone-photo">
+            <img src="../../assets/quadcopter-overhead.webp" width="1000" height="926" loading="lazy" alt="Overhead view showing the carbon-fiber top plate, central electronics, and motor leads along the four arms">
+            <figcaption>From above, the openings in the top plate show where the electronics sit between the standoffs.</figcaption>
+          </figure>
+        </section>
+
+        <section class="drone-story drone-story-reverse" aria-labelledby="camera-heading">
+          <div class="drone-story-copy">
+            <h2 id="camera-heading">Fitting the camera and electronics</h2>
+            <p>The camera sits between the front standoffs on a tilted mount. Behind it, the flight controller and speed controller sit between the frame plates. The motor leads run in along the arms to the center of the frame.</p>
+            <p>In Exploded View, follow the dashed lines from the camera board to its bracket, then from the bracket to the lower plate.</p>
+          </div>
+          <figure class="drone-photo">
+            <img src="../../assets/quadcopter-camera.webp" width="500" height="500" loading="lazy" alt="Close-up of the front camera lens and board between the two front standoffs">
+            <figcaption>Front camera on the bench assembly.</figcaption>
+          </figure>
+        </section>
+        <a class="section-link" href="#main">Back to the assembly</a>
       </div>
     </article>
   </main>
