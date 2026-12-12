@@ -92,7 +92,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
   gap: clamp(2rem, 5vw, 5rem);
-  align-items: end;
+  align-items: center;
   padding-block: clamp(2rem, 4.5vw, 4.25rem);
 }
 .eyebrow {
@@ -123,10 +123,8 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   font-size: clamp(1rem, 1.55vw, 1.2rem);
   text-wrap: pretty;
 }
-.hero-copy .section-link { margin-top: .8rem; }
-.hero-project {
-  display: block;
-}
+.hero-copy .section-link { margin-top: .8rem; text-decoration: underline; text-underline-offset: .2em; }
+.hero-project { display: block; }
 .blueprint {
   position: relative;
   display: grid;
@@ -144,7 +142,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   gap: .25rem;
   padding-top: .7rem;
 }
-.hero-project-caption .eyebrow, .card-copy .eyebrow {
+.card-copy .eyebrow {
   color: var(--muted);
   font-family: inherit;
   font-size: .875rem;
@@ -159,7 +157,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   text-decoration-thickness: .07em;
   text-underline-offset: .15em;
 }
-.projects { scroll-margin-top: 1rem; }
+.projects { scroll-margin-top: 1rem; padding-bottom: clamp(2.75rem, 6vw, 5rem); }
 .section-heading {
   display: flex;
   flex-wrap: wrap;
@@ -198,6 +196,8 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   border-radius: 3px;
 }
 .project-index .card-image { aspect-ratio: 1.5; }
+.hero-project .hero-project-image { aspect-ratio: 1.6; background: var(--media); }
+.hero-project-image img { object-position: center 48%; }
 .card-image img { width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
 .turbine-cover { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); background: var(--turbine-media); }
 .turbine-cover img:first-child { object-fit: contain; padding: .9rem; }
@@ -214,8 +214,8 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   .project-index .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .hero-project .blueprint img, .project-card .card-image img { transition: transform var(--motion); }
-  .hero-project:hover .blueprint img, .project-card:hover .card-image:not(.turbine-cover) img { transform: scale(1.025); }
+  .hero-project-image img, .project-card .card-image img { transition: transform var(--motion); }
+  .hero-project:hover .hero-project-image img, .project-card:hover .card-image:not(.turbine-cover) img { transform: scale(1.025); }
 }
 
 .site-footer {
