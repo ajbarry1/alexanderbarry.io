@@ -96,6 +96,10 @@ try {
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
   const camera=new THREE.PerspectiveCamera(40,1,size/300,size*15);
   camera.position.set(-size*.85,size*.42,-size*.93);
+  const viewFill=new THREE.DirectionalLight('#edf3ff',.95);
+  viewFill.target.position.set(0,0,-1);
+  camera.add(viewFill,viewFill.target);
+  scene.add(camera);
   const controls=new OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true; controls.update(); controls.saveState();
   function resize(){renderer.setSize(host.clientWidth,host.clientHeight);camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();}
