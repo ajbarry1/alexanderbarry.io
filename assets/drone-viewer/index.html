@@ -9,8 +9,8 @@
     --foreground:#f0f2f6;--secondary:#d0d7e0;
     --control:#252b33ed;--control-line:#ffffff36;
     --action:#3457df;--accent:#a4b8ff;
-    --brush-dark:#15191e26;--brush-light:#ffffff10;
-    --stage-mid:#838990;--stage-edge:#454a51;
+    --brush-dark:#15191e16;--brush-light:#ffffff0c;
+    --stage:#62686e;
   }
   @media(prefers-color-scheme:light){
     :root{
@@ -18,17 +18,15 @@
       --foreground:#172034;--secondary:#515563;
       --control:#ffffffd9;--control-line:#1720342b;
       --action:#1938e0;--accent:#1938e0;
-      --brush-dark:#14171909;--brush-light:#ffffff45;
-      --stage-mid:#f7f7f7;--stage-edge:#d7d9db;
+      --brush-dark:#14171907;--brush-light:#ffffff35;
+      --stage:#e8e9ea;
     }
   }
   *{box-sizing:border-box}
   body{margin:0;color:var(--foreground);font:1rem system-ui}
   main{
     position:relative;height:100dvh;
-    background:
-      repeating-linear-gradient(0deg,var(--brush-dark) 0 1px,transparent 1px 3px,var(--brush-light) 3px 4px,transparent 4px 7px),
-      radial-gradient(ellipse at 49% 36%,var(--stage-mid),var(--stage-edge));
+    background:repeating-linear-gradient(0deg,var(--brush-dark) 0 1px,transparent 1px 3px,var(--brush-light) 3px 4px,transparent 4px 7px) var(--stage);
   }
   #viewport{position:absolute;inset:0;overflow:hidden}
   canvas{display:block;touch-action:none}
@@ -43,6 +41,11 @@
   button,label{min-height:2.5rem;border-radius:3px}
   button{padding:.45rem .75rem;border:1px solid var(--control-line);background:var(--control);color:inherit;font:inherit}
   #explode{inline-size:8.5rem;flex:none;background:var(--action);border-color:var(--action);color:white}
+  #auto-rotate[aria-pressed="true"]{border-color:var(--accent)}
+  button:enabled{cursor:pointer}
+  button:enabled:hover{filter:brightness(1.14)}
+  button:enabled:active{filter:brightness(.91)}
+  @media(prefers-color-scheme:light){button:enabled:hover{filter:brightness(.94)}}
   button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   button:disabled{opacity:.55}
   label{display:flex;align-items:center;gap:.5rem;padding:.3rem .65rem;background:var(--control)}
@@ -62,6 +65,7 @@
     <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
     <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
     <button id="reset" type="button" disabled>Reset view</button>
+    <button id="auto-rotate" type="button" aria-pressed="false" disabled>Auto-rotate</button>
   </div>
   <div id="viewport" role="img" aria-label="Interactive quadcopter CAD assembly"></div>
   <p id="status" role="status">Loading assembly…</p>
@@ -73,6 +77,7 @@ import { addCompleteParts } from './complete.js?v=5';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
+const autoRotate=document.querySelector('#auto-rotate');
 try {
   const response=await fetch('./mesh.json?v=3');
   if (!response.ok) throw Error('Model data is unavailable');
@@ -289,6 +294,15 @@ try {
   const idleDelay=8000;
   let interacting=false, resumeAt=0, previousTime;
   function deferOrbit(){resumeAt=performance.now()+idleDelay;}
+  let autoRotateEnabled=!reduced.matches;
+  function setAutoRotate(enabled){
+    autoRotateEnabled=enabled;
+    autoRotate.setAttribute('aria-pressed',String(enabled));
+    if(enabled) resumeAt=0;
+  }
+  setAutoRotate(autoRotateEnabled);
+  autoRotate.addEventListener('click',()=>setAutoRotate(!autoRotateEnabled));
+  reduced.addEventListener('change',event=>setAutoRotate(!event.matches));
   controls.enablePan=false;
   controls.minZoom=.4;
   controls.maxZoom=4;
@@ -350,13 +364,13 @@ try {
     controls.autoRotate=false;
     resetCamera();
   });
-  for(const button of [slider,toggle,reset,zoomOut,zoomIn]) button.disabled=false;
+  for(const button of [slider,toggle,reset,zoomOut,zoomIn,autoRotate]) button.disabled=false;
   status.textContent=items.length+' components loaded';
   status.classList.add('ready');
   renderer.setAnimationLoop(time=>{
     const elapsed=previousTime===undefined?0:Math.min((time-previousTime)/1000,.05);
     previousTime=time;
-    const orbit=!reduced.matches&&!interacting&&performance.now()>=resumeAt;
+    const orbit=autoRotateEnabled&&!interacting&&performance.now()>=resumeAt;
     current=reduced.matches?target:current+(target-current)*.15;
     if(Math.abs(current-target)<.001) current=target;
     items.forEach((mesh,i)=>{
