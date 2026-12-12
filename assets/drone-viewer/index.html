@@ -27,7 +27,7 @@ import { OrbitControls } from './OrbitControls.js';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 try {
-  const response=await fetch('./mesh.json?v=2');
+  const response=await fetch('./mesh.json?v=3');
   if (!response.ok) throw Error('Model data is unavailable');
   const data=await response.json();
   const scene=new THREE.Scene(), group=new THREE.Group();
