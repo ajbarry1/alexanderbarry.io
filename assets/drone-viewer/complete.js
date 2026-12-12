@@ -67,9 +67,13 @@ export function addCompleteParts() {
   function propeller(axis,index){
     const {x,y}=axis;
     const prop=part('Propeller '+(index+1));
-    prop.userData.rotor={axis,layer:'propeller'};
-    ring(prop,propFinish,x,y,32.4,7.4,56,3.6,[[0,0,1.62,40]]);
-    const handedness=index%2===0?1:-1;
+    const spin=new THREE.Group();
+    spin.position.set(x,0,-y);
+    prop.add(spin);
+    const handedness=index<2?1:-1;
+    const radius=63.5;
+    prop.userData.rotor={axis,layer:'propeller',spin,handedness,radius};
+    ring(spin,propFinish,0,0,32.4,7.4,56,3.6,[[0,0,1.62,40]]);
     const outline=new THREE.Shape();
     outline.moveTo(5,-3.5);
     outline.bezierCurveTo(22,-9,46,-13,61,-4);
@@ -81,7 +85,7 @@ export function addCompleteParts() {
     const vertices=master.attributes.position;
     for(let i=0;i<vertices.count;i++){
       const radial=vertices.getX(i), chord=vertices.getY(i);
-      const scale=Math.min(1,63.5/Math.hypot(radial,chord));
+      const scale=Math.min(1,radius/Math.hypot(radial,chord));
       const pitch=THREE.MathUtils.smoothstep(radial,5,25)*(.24-.002*radial);
       vertices.setXYZ(i,radial*scale,chord*scale*handedness,vertices.getZ(i)+pitch*chord);
     }
@@ -89,7 +93,7 @@ export function addCompleteParts() {
     for(let blade=0;blade<3;blade++){
       const geometry=master.clone();
       geometry.rotateZ(index*.33+blade*2*Math.PI/3);
-      mesh(prop,geometry,propFinish,x,y,33.5);
+      mesh(spin,geometry,propFinish,0,0,33.5);
     }
     master.dispose();
   }

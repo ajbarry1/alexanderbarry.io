@@ -73,7 +73,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './OrbitControls.js';
-import { addCompleteParts } from './complete.js?v=5';
+import { addCompleteParts } from './complete.js?v=6';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
@@ -191,6 +191,7 @@ try {
   const additions=addCompleteParts();
   group.add(...additions);
   items.push(...additions);
+  const propellers=additions.map(part=>part.userData.rotor).filter(rotor=>rotor?.spin);
   const bounds=new THREE.Box3().setFromObject(group), center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3()).length();
 
@@ -291,7 +292,7 @@ try {
   const controls=new OrbitControls(camera,renderer.domElement);
   let current=0, target=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const idleDelay=8000;
+  const idleDelay=3000;
   let interacting=false, resumeAt=0, previousTime;
   function deferOrbit(){resumeAt=performance.now()+idleDelay;}
   let autoRotateEnabled=!reduced.matches;
@@ -316,16 +317,23 @@ try {
   });
   controls.addEventListener('end',()=>{interacting=false;deferOrbit();});
   let orbitHalfWidth=0, orbitHalfHeight=0;
-  items.forEach(item=>item.traverse(mesh=>{
-    if(!mesh.isMesh) return;
-    const positions=mesh.geometry.attributes.position;
-    for(let i=0;i<positions.count;i++){
-      const height=Math.abs(positions.getY(i)-pivot.y);
-      const radius=Math.hypot(positions.getX(i)-pivot.x,positions.getZ(i)-pivot.z);
-      orbitHalfWidth=Math.max(orbitHalfWidth,radius);
-      orbitHalfHeight=Math.max(orbitHalfHeight,height*Math.cos(elevation)+radius*Math.sin(elevation));
-    }
-  }));
+  group.updateMatrixWorld(true);
+  const vertex=new THREE.Vector3();
+  for(const item of items){
+    const rotor=item.userData.rotor;
+    const sweptRadius=rotor?.spin?Math.hypot(rotor.axis.x-pivot.x,-rotor.axis.y-pivot.z)+rotor.radius:0;
+    item.traverse(mesh=>{
+      if(!mesh.isMesh) return;
+      const positions=mesh.geometry.attributes.position;
+      for(let i=0;i<positions.count;i++){
+        vertex.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld);
+        const height=Math.abs(vertex.y);
+        const radius=sweptRadius||Math.hypot(vertex.x,vertex.z);
+        orbitHalfWidth=Math.max(orbitHalfWidth,radius);
+        orbitHalfHeight=Math.max(orbitHalfHeight,height*Math.cos(elevation)+radius*Math.sin(elevation));
+      }
+    });
+  }
   function resize(){
     if(!host.clientWidth || !host.clientHeight) return;
     renderer.setSize(host.clientWidth,host.clientHeight);
@@ -373,9 +381,11 @@ try {
     const orbit=autoRotateEnabled&&!interacting&&performance.now()>=resumeAt;
     current=reduced.matches?target:current+(target-current)*.15;
     if(Math.abs(current-target)<.001) current=target;
+    if(orbit&&current===0&&target===0){
+      for(const {spin,handedness} of propellers) spin.rotation.y+=elapsed*2.6*handedness;
+    }
     items.forEach((mesh,i)=>{
       mesh.position.copy(offsets[i]).multiplyScalar(current);
-
     });
     for(const {x,z,line,points,distances,shift,low,high,cameraAxis} of guides){
       line.visible=current>.12;

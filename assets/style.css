@@ -299,6 +299,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .drone-photo figcaption { margin-top: .55rem; color: var(--muted); font-size: .875rem; }
 .drone-build-photo { margin-top: clamp(1.5rem, 4vw, 3rem); }
 .drone-build-photo img { aspect-ratio: 1.6; object-fit: cover; object-position: center 48%; }
+.drone-joint-photo { grid-column: 1 / -1; }
 .drone-story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

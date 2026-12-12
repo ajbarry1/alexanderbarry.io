@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#1b1e22" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
   <title>Carbon-Fiber Quadcopter | Alexander Barry</title>
-  <link rel="stylesheet" href="../../assets/style.css?v=19">
+  <link rel="stylesheet" href="../../assets/style.css?v=20">
   <script src="../../assets/back-navigation.js" defer></script>
 </head>
 <body class="drone-page">
@@ -14,7 +14,7 @@
   <a class="page-back" href="../" aria-label="Back to all projects">←</a>
   <main id="main" class="drone-project">
     <section class="drone-stage" id="assembly-title" aria-label="Interactive quadcopter assembly">
-      <iframe src="../../assets/drone-viewer/?v=16" title="Interactive quadcopter exploded view"></iframe>
+      <iframe src="../../assets/drone-viewer/?v=17" title="Interactive quadcopter exploded view"></iframe>
     </section>
     <article class="shell drone-sheet">
       <a class="drone-sheet-tab" href="#project-details">Project details</a>
@@ -33,12 +33,16 @@
         <section class="drone-story" aria-labelledby="frame-heading">
           <div class="drone-story-copy">
             <h2 id="frame-heading">Frame layout and machining</h2>
-            <p>My first revision could be drawn as a complete frame, but there was no way to put it together as designed. I went back through the assembly before machining it. The arms sit between the two lower plates, and standoffs tie the top plate to the base. I had to account for the order those parts go on and which fasteners would still be reachable.</p>
-            <p>Once the frame design was settled, I set up the toolpaths in Fusion’s Manufacturing workspace and cut the carbon-fiber parts. The join between the two lower plates is easiest to see in the exploded view above.</p>
+            <p>My first revision could be assembled in CAD as a complete frame, but I realized there was no way to physically put it together as designed. I went back through the assembly before machining it. The arms sit between the two lower plates, and standoffs tie the top plate to the base. I had to account for the order those parts go on and which fasteners would still be reachable.</p>
+            <p>Once the frame design was settled, I set up the toolpaths in Fusion’s Manufacturing workspace and cut the carbon-fiber parts.</p>
           </div>
           <figure class="drone-photo">
             <img src="../../assets/quadcopter-overhead.webp" width="1000" height="926" loading="lazy" alt="Overhead view showing the carbon-fiber top plate, central electronics, and motor leads along the four arms">
             <figcaption>From above, the openings in the top plate show where the electronics sit between the standoffs.</figcaption>
+          </figure>
+          <figure class="drone-photo drone-joint-photo">
+            <img src="../../assets/quadcopter-lower-plate-exploded.webp" width="1440" height="920" loading="lazy" alt="Exploded CAD detail showing the arms between the two lower plates, with dashed guides from the bolts through the plates to the nuts">
+            <figcaption>Lower plate joint in the exploded CAD. The dashed lines trace the bolts through the plates and arm roots to the nuts below.</figcaption>
           </figure>
         </section>
 
