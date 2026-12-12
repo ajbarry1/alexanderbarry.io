@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f0">
+  <title>Wrench Redesign | Alexander Barry</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">AB</span> Alexander Barry</a>
+    <nav aria-label="Main">
+      <a href="../../projects/">Projects <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main" class="shell detail">
+    <a class="back-link" href="../"><span aria-hidden="true">←</span> All projects</a>
+    <article>
+      <header>
+        <p class="eyebrow">Structural analysis · 2025</p>
+        <h1 class="detail-title">Wrench Redesign</h1>
+        <p class="detail-lede">MATLAB sizing and ANSYS finite-element analysis for a redesigned torque wrench.</p>
+        <ul class="project-tools" aria-label="Tools and methods"><li>CAD</li><li>ANSYS FEM</li></ul>
+      </header>
+      <figure class="detail-visual">
+        <div class="standard-cover"><img src="../../assets/project-media/wrench-1.png" width="818" height="727" alt="Dimensioned CAD model of the redesigned wrench"></div>
+      </figure>
+      <div class="project-prose">
+        <p>As a final project for MAE 3270, Mechanics of Materials, I was tasked with analyzing a design for a torque wrench and designing an improved version. I used both hand calculations and ANSYS FEM simulations to perform the analysis.</p>
+        <p>I wrote a MatLab script that iteratively determines the ideal geometries for the design to meet safety factor requirements as closely as possible and avoid unnecessary over-engineering. I developed the new design for the wrench in CAD, and imported it into ANSYS to perform FEM on it.</p>
+        <h2 id="cad-model">1) CAD Model</h2>
+        <p>Below are the CAD model images showing all relevant geometry and dimensions:
+        <img src="../../assets/project-media/wrench-1.png" width="818" height="727" alt="CAD Model 1" loading="lazy">
+        <img src="../../assets/project-media/wrench-2.png" width="433" height="472" alt="CAD Model 2" loading="lazy">
+        <img src="../../assets/project-media/wrench-3.png" width="494" height="405" alt="CAD Model 3" loading="lazy"></p>
+        <h2 id="material-and-mechanical-properties">2) Material and Mechanical Properties</h2>
+        <p>The redesigned wrench uses <strong>M42 Steel</strong>, with the following mechanical properties:</p>
+        <ul>
+        <li>Young’s Modulus: 32×10⁶ psi</li>
+        <li>Poisson’s Ratio: 0.29</li>
+        <li>Ultimate Tensile Strength: 370×10³ psi</li>
+        <li>Fracture Toughness: 15×10³ psi√in</li>
+        <li>Fatigue Strength (10⁶ cycles): 115×10³ psi</li>
+        <li>Fatigue exponent <em>b</em>: –0.138</li>
+        </ul>
+        <h2 id="fem-load-boundary-conditions">3) FEM Load &amp; Boundary Conditions</h2>
+        <p>A load of <strong>37.5 lbf in the +x direction</strong> was applied at the handle tip.<br />
+        The socket was set as a <strong>fixed support</strong> for the boundary condition.</p>
+        <figure><img src="../../assets/project-media/wrench-4.png" width="1137" height="543" alt="Load Diagram" loading="lazy"></figure>
+        <figure><img src="../../assets/project-media/wrench-5.png" width="1137" height="543" alt="Boundary Condition Diagram" loading="lazy"></figure><h2 id="normal-strain-contours">4) Normal Strain Contours</h2>
+        <figure><img src="../../assets/project-media/wrench-6.png" width="1137" height="543" alt="Normal Strain Contours" loading="lazy"></figure><h2 id="maximum-principal-stress-contour">5) Maximum Principal Stress Contour</h2>
+        <figure><img src="../../assets/project-media/wrench-7.png" width="1137" height="543" alt="Max Principal Stress Contour" loading="lazy"></figure><h2 id="summary-of-fem-results">6) Summary of FEM Results</h2>
+        <ul>
+        <li><strong>Maximum normal stress:</strong> 60.4 ksi
+        <ul>
+        <li>Concentrated primarily at the socket-to-body interface due to boundary conditions</li>
+        <li>Outside this region, stresses remained below <strong>7 ksi</strong></li>
+        </ul>
+        </li>
+        <li><strong>Load point deflection:</strong> 0.171 in</li>
+        <li><strong>Strain at gauge location:</strong> –499 µε</li>
+        </ul>
+        <figure><img src="../../assets/project-media/wrench-8.png" width="1137" height="543" alt="Normal Stress Contour" loading="lazy"></figure>
+        <figure><img src="../../assets/project-media/wrench-9.png" width="1137" height="543" alt="Load Point Deformation" loading="lazy"></figure><h2 id="strain-gauge-sensitivity-mvv">7) Strain Gauge Sensitivity (mV/V)</h2>
+        <p>Using the FEM-obtained strain and aligned strain-gauge orientation:
+        The strain gauge is predicted to read a value of <strong>0.499 mV/V</strong> under the defined loading.
+        <img src="../../assets/project-media/wrench-10.png" width="1999" height="1186" alt="Strain Probe Analysis" loading="lazy"></p>
+        <h2 id="strain-gauge-selection">8) Strain Gauge Selection</h2>
+        <p>The chosen gauge is the Precision Strain Gauge by Omega with a size of 4.7 mm (SGD-1.5/120-LY41).
+        Our redesigned wrench geometry has enough area to bond this strain gauge in the desired area.</p>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer shell">
+    <span>Alexander Barry</span>
+  </footer>
+</body>
+</html>
