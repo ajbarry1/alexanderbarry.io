@@ -16,6 +16,8 @@
   <div class="controls">
     <button id="explode" type="button" disabled>Explode</button>
     <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
+    <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
+    <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
     <button id="reset" type="button" disabled>Reset view</button>
   </div>
   <div id="viewport" role="img" aria-label="Interactive quadcopter CAD assembly"></div>
@@ -26,6 +28,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './OrbitControls.js';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
+const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
 try {
   const response=await fetch('./mesh.json?v=3');
   if (!response.ok) throw Error('Model data is unavailable');
@@ -101,9 +104,9 @@ try {
   group.position.copy(pivot).negate();
   const renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
-  const camera=new THREE.PerspectiveCamera(40,1,size/300,size*15);
+  const camera=new THREE.OrthographicCamera(-1,1,1,-1,size/300,size*15);
   const elevation=THREE.MathUtils.degToRad(30);
-  const startDirection=new THREE.Vector3(-.85,Math.hypot(.85,.93)*Math.tan(elevation),-.93).normalize();
+  const startDirection=new THREE.Vector3(.78,Math.hypot(.78,1.15)*Math.tan(elevation),1.15).normalize();
   camera.position.copy(startDirection).multiplyScalar(size);
   const viewFill=new THREE.DirectionalLight('#edf3ff',.95);
   viewFill.target.position.set(0,0,-1);
@@ -116,41 +119,45 @@ try {
   let interacting=false, resumeAt=0, previousTime;
   function deferOrbit(){resumeAt=performance.now()+idleDelay;}
   controls.enablePan=false;
+  controls.minZoom=.4;
+  controls.maxZoom=4;
+  renderer.domElement.addEventListener('wheel',event=>{
+    if(!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation();
+  },{capture:true});
   controls.autoRotateSpeed=.75;
   controls.addEventListener('start',()=>{
     interacting=true;
     controls.autoRotate=false;
   });
   controls.addEventListener('end',()=>{interacting=false;deferOrbit();});
+  let orbitHalfWidth=0, orbitHalfHeight=0;
+  items.forEach(item=>item.traverse(mesh=>{
+    if(!mesh.isMesh) return;
+    const positions=mesh.geometry.attributes.position;
+    for(let i=0;i<positions.count;i++){
+      const height=Math.abs(positions.getY(i)-pivot.y);
+      const radius=Math.hypot(positions.getX(i)-pivot.x,positions.getZ(i)-pivot.z);
+      orbitHalfWidth=Math.max(orbitHalfWidth,radius);
+      orbitHalfHeight=Math.max(orbitHalfHeight,height*Math.cos(elevation)+radius*Math.sin(elevation));
+    }
+  }));
   function resize(){
     if(!host.clientWidth || !host.clientHeight) return;
     renderer.setSize(host.clientWidth,host.clientHeight);
-    camera.aspect=host.clientWidth/host.clientHeight;
+    const aspect=host.clientWidth/host.clientHeight;
+    const halfHeight=Math.max(orbitHalfHeight,orbitHalfWidth/aspect)/.88;
+    camera.left=-halfHeight*aspect;
+    camera.right=halfHeight*aspect;
+    camera.top=halfHeight;
+    camera.bottom=-halfHeight;
     camera.updateProjectionMatrix();
   }
   function resetCamera(){
-    const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.88;
-    const horizontal=vertical*camera.aspect;
-    const sin=Math.sin(elevation), cos=Math.cos(elevation);
-    const sideFactor=Math.hypot(cos,1/horizontal);
-    const topFactor=cos/vertical;
-    let distance=0;
-    // Fit the assembled model for a full orbit once, without changing zoom on each frame.
-    items.forEach(item=>item.traverse(mesh=>{
-      if(!mesh.isMesh) return;
-      const positions=mesh.geometry.attributes.position;
-      for(let i=0;i<positions.count;i++){
-        const height=positions.getY(i)-pivot.y;
-        const radius=Math.hypot(positions.getX(i)-pivot.x,positions.getZ(i)-pivot.z);
-        distance=Math.max(distance,
-          height*sin+radius*sideFactor,
-          height*(sin+topFactor)+radius*Math.abs(cos-sin/vertical),
-          height*(sin-topFactor)+radius*(cos+sin/vertical));
-      }
-    }));
     controls.reset();
     controls.target.set(0,0,0);
-    camera.position.copy(startDirection).multiplyScalar(distance);
+    camera.position.copy(startDirection).multiplyScalar(size);
+    camera.zoom=1;
+    camera.updateProjectionMatrix();
     controls.update();
     controls.saveState();
   }
@@ -160,12 +167,19 @@ try {
   function update(value){deferOrbit();target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Reassemble':'Explode';}
   slider.addEventListener('input',()=>update(Number(slider.value)/100));
   toggle.addEventListener('click',()=>update(target>0?0:1));
+  function zoomBy(factor){
+    deferOrbit();
+    camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);
+    camera.updateProjectionMatrix();
+  }
+  zoomOut.addEventListener('click',()=>zoomBy(1/1.2));
+  zoomIn.addEventListener('click',()=>zoomBy(1.2));
   reset.addEventListener('click',()=>{
     deferOrbit();
     controls.autoRotate=false;
     resetCamera();
   });
-  for(const button of [slider,toggle,reset]) button.disabled=false;
+  for(const button of [slider,toggle,reset,zoomOut,zoomIn]) button.disabled=false;
   status.textContent=items.length+' components loaded';
   renderer.setAnimationLoop(time=>{
     const elapsed=previousTime===undefined?0:Math.min((time-previousTime)/1000,.05);

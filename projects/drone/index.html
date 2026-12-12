@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f7f6f0">
   <title>Carbon-Fiber Quadcopter | Alexander Barry</title>
   <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=9">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,23 +16,24 @@
       <a href="../../projects/">Projects <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
-  <main id="main" class="shell detail">
-    <a class="back-link" href="../"><span aria-hidden="true">←</span> All projects</a>
-    <article>
+  <main id="main" class="shell drone-project">
+    <section class="drone-stage" id="assembly-title" aria-label="Interactive quadcopter assembly">
+      <iframe src="../../assets/drone-viewer/?v=9" title="Interactive quadcopter exploded view"></iframe>
+    </section>
+    <article class="drone-sheet">
+      <a class="drone-sheet-tab" href="#project-details">Project details <span aria-hidden="true">↓</span></a>
+      <div id="project-details" class="detail drone-sheet-content">
       <header>
         <p class="eyebrow">Mechanical design · 2025</p>
         <h1 class="detail-title">Carbon-Fiber Quadcopter</h1>
         <p class="detail-lede">A redesign of Flippy for Cornell’s Autonomous Drone project team, with a CNC-machined carbon-fiber frame.</p>
         <ul class="project-tools" aria-label="Tools and methods"><li>Onshape CAD</li><li>Autodesk Fusion (Manufacturing)</li></ul>
       </header>
-      <section class="assembly-viewer" aria-labelledby="assembly-title">
-        <h2 id="assembly-title">Interactive assembly</h2>
-        <p>Drag to rotate, scroll or pinch to zoom, and use Explode to separate the parts.</p>
-        <iframe src="../../assets/drone-viewer/?v=8" title="Interactive quadcopter exploded view"></iframe>
-      </section>
       <div class="project-prose">
         <p>After joining the Cornell Autonomous Drone project team (CUAD), my first project was to redesign a drone named Flippy that had recently broke. I was to design it in CAD so that the components could be CNCed from carbon fiber sheets, so that it would be more sturdy than the previous version which had been fully 3D-printed.</p>
         <p>It went through several iterations and I learned a lot about designing for assembly, since the first version I made wouldn't even have been able to be assembled if we had gone ahead and machined it. I also learned how to create tooling paths on Autodesk Fusion's Manufacturing software to be used for cutting the carbon fiber with the CNC machine. Currently, I have finished machining all parts, and the electrical components and motors are in the process of being assembled onto the drone.</p>
+      </div>
+      <a class="section-link" href="#main">Back to the assembly <span aria-hidden="true">↑</span></a>
       </div>
     </article>
   </main>

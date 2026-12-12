@@ -266,15 +266,42 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   background: #edf0f3;
 }
 .standard-cover img { max-height: 31rem; object-fit: contain; }
-.assembly-viewer { margin-top: clamp(2rem, 5vw, 3.5rem); }
-.assembly-viewer h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -.04em; }
-.assembly-viewer p { margin: .35rem 0 .75rem; color: var(--muted); }
-.assembly-viewer iframe {
+.drone-project { --stage-header: 5rem; }
+.drone-stage {
+  position: sticky;
+  top: 0;
+  height: max(17rem, calc(100svh - var(--stage-header) - 3.6rem));
+  padding-block: .75rem .25rem;
+}
+.drone-stage iframe {
   display: block;
   width: 100%;
-  height: clamp(27rem, 70vh, 40rem);
+  height: 100%;
   border: 0;
 }
+.drone-sheet {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem 1.25rem 0 0;
+  box-shadow: 0 -.55rem 1.5rem #121e381a;
+}
+.drone-sheet-tab {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: .6rem;
+  margin: .4rem auto;
+  padding: .6rem 1.15rem;
+  border-radius: 2rem;
+  color: var(--blue);
+  font-weight: 650;
+}
+.drone-sheet-tab:hover { background: #1938e010; }
+.drone-sheet-content { margin-inline: auto; padding: 2rem clamp(1.1rem, 5vw, 3rem) 3rem; }
+.drone-sheet-content > .section-link { display: block; width: fit-content; margin: 2rem auto 0; }
 .project-tools {
   display: flex;
   flex-wrap: wrap;
@@ -319,6 +346,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 @media (max-width: 570px) {
   .shell { width: calc(100% - 2rem); }
   .site-header { min-height: 4rem; }
+  .drone-project { --stage-header: 4rem; }
   .project-grid { grid-template-columns: 1fr; }
   .hero-copy .eyebrow { font-size: .7rem; }
   .detail-visual .turbine-cover { aspect-ratio: 1.35; }
