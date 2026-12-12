@@ -40,9 +40,9 @@
     pointer-events:none;
   }
   .controls > *{pointer-events:auto}
-  button,label{min-height:2.5rem;border-radius:.45rem}
+  button,label{min-height:2.5rem;border-radius:3px}
   button{padding:.45rem .75rem;border:1px solid var(--control-line);background:var(--control);color:inherit;font:inherit}
-  #explode{background:var(--action);border-color:var(--action);color:white}
+  #explode{inline-size:8.5rem;flex:none;background:var(--action);border-color:var(--action);color:white}
   button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   button:disabled{opacity:.55}
   label{display:flex;align-items:center;gap:.5rem;padding:.3rem .65rem;background:var(--control)}
@@ -57,8 +57,7 @@
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <main>
   <div class="controls">
-    <button id="variant" type="button">Structure CAD</button>
-    <button id="explode" type="button" disabled>Explode</button>
+    <button id="explode" type="button" disabled>Exploded View</button>
     <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
     <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
     <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
@@ -74,14 +73,6 @@ import { addCompleteParts } from './complete.js?v=5';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
-const modelUrl=new URL(location.href);
-const showComplete=modelUrl.searchParams.get('model')!=='structure';
-const variant=document.querySelector('#variant');
-variant.textContent=showComplete?'Structure CAD':'Complete CAD';
-variant.addEventListener('click',()=>{
-  modelUrl.searchParams.set('model',showComplete?'structure':'complete');
-  location.href=modelUrl.href;
-});
 try {
   const response=await fetch('./mesh.json?v=3');
   if (!response.ok) throw Error('Model data is unavailable');
@@ -192,11 +183,9 @@ try {
     electronics.add(new THREE.Mesh(pad,goldContact));
   }
   items.push(electronics);
-  if(showComplete){
-    const additions=addCompleteParts();
-    group.add(...additions);
-    items.push(...additions);
-  }
+  const additions=addCompleteParts();
+  group.add(...additions);
+  items.push(...additions);
   const bounds=new THREE.Box3().setFromObject(group), center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3()).length();
 
@@ -226,16 +215,14 @@ try {
     if(rotorAxes.has(source)) return rotorShift(rotorAxes.get(source));
     if(hardware) return new THREE.Vector3(0,fastenerLift(hardware.axis,hardware.isBolt),0);
     if(standoffAxes.has(source)) return new THREE.Vector3(0,12,0);
-    if(showComplete){
-      if(source===25) return new THREE.Vector3(0,topLift,0);
-      if(source===24) return new THREE.Vector3(0,middleLift,0);
-      if(source===26) return new THREE.Vector3(0,baseDrop,0);
-      if(source===23) return new THREE.Vector3(0,9,0);
-      if(source===22) return new THREE.Vector3(0,mountLift,0);
-      if(mesh===electronics) return new THREE.Vector3(0,electronicsLift,0);
-      if(mesh.name==='Board on central mount') return new THREE.Vector3(0,boardLift,0);
-      if(mesh.name==='Front camera') return new THREE.Vector3(0,23,-28*Math.cos(Math.PI/6));
-    }
+    if(source===25) return new THREE.Vector3(0,topLift,0);
+    if(source===24) return new THREE.Vector3(0,middleLift,0);
+    if(source===26) return new THREE.Vector3(0,baseDrop,0);
+    if(source===23) return new THREE.Vector3(0,9,0);
+    if(source===22) return new THREE.Vector3(0,mountLift,0);
+    if(mesh===electronics) return new THREE.Vector3(0,electronicsLift,0);
+    if(mesh.name==='Board on central mount') return new THREE.Vector3(0,boardLift,0);
+    if(mesh.name==='Front camera') return new THREE.Vector3(0,23,-28*Math.cos(Math.PI/6));
     const direction=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).sub(center);
     if (direction.length()<size*.035) direction.y=(i%2===0?1:-1)*size*.07;
     direction.y*=2.4;
@@ -263,25 +250,21 @@ try {
   const guides=[...fastenerAxes].map(axis=>addGuide(axis.x,axis.z,vertical,
     fraction=>axis.bottom+fastenerLift(axis,false)*fraction,
     fraction=>axis.top+fastenerLift(axis,true)*fraction));
-  if(showComplete){
-    for(const x of [-12.75,12.75]) for(const y of [16.735,42.235]){
-      guides.push(addGuide(x,-y,vertical,fraction=>21+mountLift*fraction,fraction=>21+boardLift*fraction));
-    }
+  for(const x of [-12.75,12.75]) for(const y of [16.735,42.235]){
+    guides.push(addGuide(x,-y,vertical,fraction=>21+mountLift*fraction,fraction=>21+boardLift*fraction));
   }
   function addCameraGuide(x,y,z){
     const guide=addGuide(x,z,vertical,()=>y,()=>y);
     guide.cameraAxis=true;
     guides.push(guide);
   }
-  if(showComplete){
-    for(const x of [-5.5,5.5]){
-      addCameraGuide(x,23.289,-81.556);
-      addCameraGuide(x,13.763,-87.056);
-    }
-    for(const x of [-4,4]) guides.push(addGuide(x,-82.074,vertical,()=>9,fraction=>9+9*fraction));
-    for(const x of [-15.256,15.244]) for(const y of [-34.195,-3.695]){
-      guides.push(addGuide(x,-y,vertical,fraction=>baseDrop*fraction,fraction=>electronicsLift*fraction));
-    }
+  for(const x of [-5.5,5.5]){
+    addCameraGuide(x,23.289,-81.556);
+    addCameraGuide(x,13.763,-87.056);
+  }
+  for(const x of [-4,4]) guides.push(addGuide(x,-82.074,vertical,()=>9,fraction=>9+9*fraction));
+  for(const x of [-15.256,15.244]) for(const y of [-34.195,-3.695]){
+    guides.push(addGuide(x,-y,vertical,fraction=>baseDrop*fraction,fraction=>electronicsLift*fraction));
   }
   for(const axis of rotorAxes.values()){
     const shift=rotorShift(axis);
@@ -294,8 +277,7 @@ try {
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,size/300,size*15);
   const elevation=THREE.MathUtils.degToRad(30);
-  const front=showComplete?-1:1;
-  const startDirection=new THREE.Vector3(front*.78,Math.hypot(.78,1.15)*Math.tan(elevation),front*1.15).normalize();
+  const startDirection=new THREE.Vector3(-.78,Math.hypot(.78,1.15)*Math.tan(elevation),-1.15).normalize();
   camera.position.copy(startDirection).multiplyScalar(size);
   const viewFill=new THREE.DirectionalLight('#ffffff',.95);
   viewFill.target.position.set(0,0,-1);
@@ -353,7 +335,7 @@ try {
   new ResizeObserver(resize).observe(host);
   resize();
   resetCamera();
-  function update(value){deferOrbit();target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Reassemble':'Explode';}
+  function update(value){deferOrbit();target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Normal View':'Exploded View';}
   slider.addEventListener('input',()=>update(Number(slider.value)/100));
   toggle.addEventListener('click',()=>update(target>0?0:1));
   function zoomBy(factor){

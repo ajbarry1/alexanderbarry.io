@@ -81,7 +81,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   place-items: center;
   width: 2rem;
   aspect-ratio: 1;
-  border-radius: .4rem;
+  border-radius: 3px;
   background: var(--action);
   color: white;
   font: 700 .78rem var(--mono);
@@ -127,7 +127,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   min-height: 2.85rem;
   margin-top: 1.65rem;
   padding: .65rem 1rem;
-  border-radius: .4rem;
+  border-radius: 3px;
   background: var(--action);
   color: white;
   font-weight: 650;
@@ -143,7 +143,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   display: block;
   overflow: hidden;
   border: 1px solid #263552;
-  border-radius: .8rem;
+  border-radius: 3px;
   background: var(--navy);
   color: #f4f6ff;
 }
@@ -189,7 +189,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   width: 2.2rem;
   height: 2.2rem;
   border: 1px solid currentColor;
-  border-radius: 50%;
+  border-radius: 3px;
   font-size: 1.15rem;
   transition: color var(--motion), background-color var(--motion), transform var(--motion);
 }
@@ -230,7 +230,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   grid-template-rows: auto 1fr;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: .8rem;
+  border-radius: 3px;
   background: var(--panel);
 }
 .card-image { overflow: hidden; aspect-ratio: 2.1; }
@@ -283,7 +283,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .detail header > .eyebrow { color: var(--blue); }
 .detail-title { max-width: 18ch; }
 .detail-lede { max-width: 54ch; }
-.detail-visual { margin-top: 2rem; border-radius: .8rem; overflow: hidden; }
+.detail-visual { margin-top: 2rem; border-radius: 3px; overflow: hidden; }
 .detail-visual .blueprint { min-height: 0; padding: 2.5rem 13%; }
 .detail-visual .turbine-cover { aspect-ratio: 2; }
 .detail-visual .robot-cover img {
@@ -322,7 +322,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   min-height: 100svh;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 1.25rem 1.25rem 0 0;
+  border-radius: 5px 5px 0 0;
   box-shadow: 0 -.55rem 1.5rem #121e381a;
 }
 .drone-sheet-tab {
@@ -332,7 +332,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   gap: .6rem;
   margin: .4rem auto;
   padding: .6rem 1.15rem;
-  border-radius: 2rem;
+  border-radius: 3px;
   color: var(--blue);
   font-weight: 650;
 }
@@ -350,7 +350,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .project-tools li {
   padding: .25rem .65rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: 3px;
   color: var(--muted);
   font-size: .85rem;
 }
@@ -369,7 +369,7 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   margin-block: 1.75rem;
   padding: clamp(.75rem, 2.5vw, 1.4rem);
   border: 1px solid var(--line);
-  border-radius: .7rem;
+  border-radius: 3px;
   background: var(--panel);
 }
 .project-prose figure img { margin-inline: auto; max-height: 38rem; object-fit: contain; }
