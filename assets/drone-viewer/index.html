@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quadcopter assembly | Local CAD preview</title>
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#172034;font:1rem system-ui}
+  main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  #viewport{background:#121e38;border-radius:.8rem;overflow:hidden}
+  canvas{display:block;touch-action:none} .controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.3rem 0 .75rem}
+  button{padding:.55rem 1rem;border:0;border-radius:.4rem;background:#1938e0;color:white;font:inherit}
+  button:disabled{opacity:.55} label{display:flex;align-items:center;gap:.6rem} #status{color:#515563}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<main>
+  <div class="controls">
+    <button id="explode" type="button" disabled>Explode</button>
+    <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
+    <button id="reset" type="button" disabled>Reset view</button>
+  </div>
+  <div id="viewport" role="img" aria-label="Interactive quadcopter CAD assembly"></div>
+  <p id="status" role="status">Loading assembly…</p>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './OrbitControls.js';
+const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
+const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
+try {
+  const response=await fetch('./mesh.json?v=2');
+  if (!response.ok) throw Error('Model data is unavailable');
+  const data=await response.json();
+  const scene=new THREE.Scene(), group=new THREE.Group();
+  scene.background=new THREE.Color('#121e38');
+  scene.add(group,new THREE.HemisphereLight('#e1efff','#505875',2.4));
+  const key=new THREE.DirectionalLight('#ffffff',2.7);
+  key.position.set(4,7,5);scene.add(key);
+  const electronics=new THREE.Group(); group.add(electronics);
+  const items=data.flatMap((part,index)=>{
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.p,3));
+    geometry.setIndex(part.i); geometry.computeVertexNormals();
+    geometry.rotateX(-Math.PI/2);
+    const material=new THREE.MeshStandardMaterial({color:part.color ? new THREE.Color(...part.color) : 0x8db2d3, roughness:.62, side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(geometry,material);
+    if(index>=11 && index<=20){electronics.add(mesh);return [];}
+    group.add(mesh);return [mesh];
+  });
+  items.push(electronics);
+  const bounds=new THREE.Box3().setFromObject(group), center=bounds.getCenter(new THREE.Vector3());
+  const size=bounds.getSize(new THREE.Vector3()).length();
+
+  const offsets=items.map((mesh,i)=>{
+    const direction=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).sub(center);
+    if (direction.length()<size*.035) direction.y=(i%2===0?1:-1)*size*.07;
+    direction.y*=2.4;
+    return direction.normalize().multiplyScalar(size*(.12+(i%4)*.028));
+  });
+  group.position.copy(center).negate();
+  const renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
+  const camera=new THREE.PerspectiveCamera(40,1,size/300,size*15);
+  camera.position.set(-size*.85,size*.42,-size*.93);
+  const controls=new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.update(); controls.saveState();
+  function resize(){renderer.setSize(host.clientWidth,host.clientHeight);camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();}
+  new ResizeObserver(resize).observe(host); resize();
+  let current=0, target=0;
+  function update(value){target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Reassemble':'Explode';}
+  slider.addEventListener('input',()=>update(Number(slider.value)/100));
+  toggle.addEventListener('click',()=>update(target>0?0:1));
+  reset.addEventListener('click',()=>controls.reset());
+  for(const button of [slider,toggle,reset]) button.disabled=false;
+  status.textContent=items.length+' components loaded';
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  renderer.setAnimationLoop(()=>{
+    current=reduced.matches?target:current+(target-current)*.15;
+    if(Math.abs(current-target)<.001) current=target;
+    items.forEach((mesh,i)=>mesh.position.copy(offsets[i]).multiplyScalar(current));
+    controls.update();renderer.render(scene,camera);
+  });
+} catch(error){status.textContent=error.message; console.error(error);}
+</script>
+</html>

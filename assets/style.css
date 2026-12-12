@@ -266,6 +266,15 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   background: #edf0f3;
 }
 .standard-cover img { max-height: 31rem; object-fit: contain; }
+.assembly-viewer { margin-top: clamp(2rem, 5vw, 3.5rem); }
+.assembly-viewer h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); letter-spacing: -.04em; }
+.assembly-viewer p { margin: .35rem 0 .75rem; color: var(--muted); }
+.assembly-viewer iframe {
+  display: block;
+  width: 100%;
+  height: clamp(27rem, 70vh, 40rem);
+  border: 0;
+}
 .project-tools {
   display: flex;
   flex-wrap: wrap;
