@@ -2,15 +2,33 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quadcopter assembly | Local CAD preview</title>
+<title>Quadcopter assembly</title>
 <style>
+  :root{
+    color-scheme:dark;
+    --foreground:#f0f2f6;--secondary:#d0d7e0;
+    --control:#252b33ed;--control-line:#ffffff36;
+    --action:#3457df;--accent:#a4b8ff;
+    --brush-dark:#15191e26;--brush-light:#ffffff10;
+    --stage-mid:#838990;--stage-edge:#454a51;
+  }
+  @media(prefers-color-scheme:light){
+    :root{
+      color-scheme:light;
+      --foreground:#172034;--secondary:#515563;
+      --control:#ffffffd9;--control-line:#1720342b;
+      --action:#1938e0;--accent:#1938e0;
+      --brush-dark:#14171909;--brush-light:#ffffff45;
+      --stage-mid:#f7f7f7;--stage-edge:#d7d9db;
+    }
+  }
   *{box-sizing:border-box}
-  body{margin:0;color:#172034;font:1rem system-ui}
+  body{margin:0;color:var(--foreground);font:1rem system-ui}
   main{
     position:relative;height:100dvh;
     background:
-      repeating-linear-gradient(0deg,#14171909 0 1px,transparent 1px 3px,#ffffff45 3px 4px,transparent 4px 7px),
-      radial-gradient(ellipse at 49% 36%,#f7f7f7,#d7d9db);
+      repeating-linear-gradient(0deg,var(--brush-dark) 0 1px,transparent 1px 3px,var(--brush-light) 3px 4px,transparent 4px 7px),
+      radial-gradient(ellipse at 49% 36%,var(--stage-mid),var(--stage-edge));
   }
   #viewport{position:absolute;inset:0;overflow:hidden}
   canvas{display:block;touch-action:none}
@@ -23,12 +41,13 @@
   }
   .controls > *{pointer-events:auto}
   button,label{min-height:2.5rem;border-radius:.45rem}
-  button{padding:.45rem .75rem;border:1px solid #1720342b;background:#ffffffd9;color:#172034;font:inherit}
-  #explode{background:#1938e0;border-color:#1938e0;color:white}
+  button{padding:.45rem .75rem;border:1px solid var(--control-line);background:var(--control);color:inherit;font:inherit}
+  #explode{background:var(--action);border-color:var(--action);color:white}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   button:disabled{opacity:.55}
-  label{display:flex;align-items:center;gap:.5rem;padding:.3rem .65rem;background:#ffffffb8}
-  label input{width:clamp(4rem,10vw,8rem);accent-color:#1938e0}
-  #status{position:absolute;left:1.75rem;bottom:.75rem;margin:0;color:#515563}
+  label{display:flex;align-items:center;gap:.5rem;padding:.3rem .65rem;background:var(--control)}
+  label input{width:clamp(4rem,10vw,8rem);accent-color:var(--accent)}
+  #status{position:absolute;left:1.75rem;bottom:.75rem;margin:0;color:var(--secondary)}
   #status.ready{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   @media(max-width:570px){
     .controls{top:4.55rem;left:1rem;right:1rem}
