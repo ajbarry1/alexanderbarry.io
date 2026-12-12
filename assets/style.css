@@ -266,12 +266,17 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   background: #edf0f3;
 }
 .standard-cover img { max-height: 31rem; object-fit: contain; }
-.drone-project { --stage-header: 5rem; }
+.drone-page > .site-header {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  border-color: #17203426;
+}
 .drone-stage {
   position: sticky;
   top: 0;
-  height: max(17rem, calc(100svh - var(--stage-header) - 3.6rem));
-  padding-block: .75rem .25rem;
+  height: max(19rem, calc(100svh - 3.6rem));
+  background: #e8e8e8;
 }
 .drone-stage iframe {
   display: block;
@@ -346,7 +351,6 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 @media (max-width: 570px) {
   .shell { width: calc(100% - 2rem); }
   .site-header { min-height: 4rem; }
-  .drone-project { --stage-header: 4rem; }
   .project-grid { grid-template-columns: 1fr; }
   .hero-copy .eyebrow { font-size: .7rem; }
   .detail-visual .turbine-cover { aspect-ratio: 1.35; }

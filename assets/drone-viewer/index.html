@@ -4,12 +4,36 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quadcopter assembly | Local CAD preview</title>
 <style>
-  *{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#172034;font:1rem system-ui}
-  main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-  #viewport{background:#121e38;border-radius:.8rem;overflow:hidden}
-  canvas{display:block;touch-action:none} .controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:.3rem 0 .75rem}
-  button{padding:.55rem 1rem;border:0;border-radius:.4rem;background:#1938e0;color:white;font:inherit}
-  button:disabled{opacity:.55} label{display:flex;align-items:center;gap:.6rem} #status{color:#515563}
+  *{box-sizing:border-box}
+  body{margin:0;color:#172034;font:1rem system-ui}
+  main{
+    position:relative;height:100dvh;
+    background:
+      repeating-linear-gradient(0deg,#14171909 0 1px,transparent 1px 3px,#ffffff45 3px 4px,transparent 4px 7px),
+      radial-gradient(ellipse at 49% 36%,#f7f7f7,#d7d9db);
+  }
+  #viewport{position:absolute;inset:0;overflow:hidden}
+  canvas{display:block;touch-action:none}
+  .controls{
+    position:absolute;z-index:1;top:5.75rem;
+    left:max(1.75rem,calc((100% - 75rem)/2));
+    right:max(1.75rem,calc((100% - 75rem)/2));
+    display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;
+    pointer-events:none;
+  }
+  .controls > *{pointer-events:auto}
+  button,label{min-height:2.5rem;border-radius:.45rem}
+  button{padding:.45rem .75rem;border:1px solid #1720342b;background:#ffffffd9;color:#172034;font:inherit}
+  #explode{background:#1938e0;border-color:#1938e0;color:white}
+  button:disabled{opacity:.55}
+  label{display:flex;align-items:center;gap:.5rem;padding:.3rem .65rem;background:#ffffffb8}
+  label input{width:clamp(4rem,10vw,8rem);accent-color:#1938e0}
+  #status{position:absolute;left:1.75rem;bottom:.75rem;margin:0;color:#515563}
+  #status.ready{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(max-width:570px){
+    .controls{top:4.55rem;left:1rem;right:1rem}
+    button,label{font-size:.875rem}
+  }
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <main>
@@ -34,7 +58,6 @@ try {
   if (!response.ok) throw Error('Model data is unavailable');
   const data=await response.json();
   const scene=new THREE.Scene(), group=new THREE.Group();
-  scene.background=new THREE.Color('#263750');
   scene.add(group,new THREE.HemisphereLight('#ffffff','#575757',2.4));
   const key=new THREE.DirectionalLight('#ffffff',2.7);
   key.position.set(4,7,5);scene.add(key);
@@ -109,7 +132,7 @@ try {
   const pivot=plateBounds.getCenter(new THREE.Vector3());
   pivot.y=plateBounds.max.y;
   group.position.copy(pivot).negate();
-  const renderer=new THREE.WebGLRenderer({antialias:true});
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,size/300,size*15);
   const elevation=THREE.MathUtils.degToRad(30);
@@ -188,6 +211,7 @@ try {
   });
   for(const button of [slider,toggle,reset,zoomOut,zoomIn]) button.disabled=false;
   status.textContent=items.length+' components loaded';
+  status.classList.add('ready');
   renderer.setAnimationLoop(time=>{
     const elapsed=previousTime===undefined?0:Math.min((time-previousTime)/1000,.05);
     previousTime=time;
@@ -199,6 +223,6 @@ try {
     controls.enableDamping=!controls.autoRotate;
     controls.update(elapsed);renderer.render(scene,camera);
   });
-} catch(error){status.textContent=error.message; console.error(error);}
+} catch(error){status.classList.remove('ready');status.textContent=error.message;console.error(error);}
 </script>
 </html>
