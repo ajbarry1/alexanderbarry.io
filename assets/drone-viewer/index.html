@@ -103,37 +103,56 @@ try {
   scene.add(camera);
   const controls=new OrbitControls(camera,renderer.domElement);
   let current=0, target=0;
-  let autoFrame=true, assembledDistance, explodedDistance;
+  let autoFrame=true, assembledFrame, explodedFrame;
+  const right=new THREE.Vector3(0,1,0).cross(viewDirection).normalize();
+  const up=viewDirection.clone().cross(right);
   controls.enableDamping=true;
   controls.addEventListener('start',()=>{autoFrame=false;});
   function frame(){
-    const distance=THREE.MathUtils.lerp(assembledDistance,explodedDistance,current);
-    controls.target.set(0,0,0);
-    camera.position.copy(viewDirection).multiplyScalar(distance);
+    const blend=THREE.MathUtils.lerp;
+    const distance=blend(assembledFrame.distance,explodedFrame.distance,current);
+    controls.target.copy(right).multiplyScalar(blend(assembledFrame.x,explodedFrame.x,current))
+      .addScaledVector(up,blend(assembledFrame.y,explodedFrame.y,current));
+    camera.position.copy(controls.target).addScaledVector(viewDirection,distance);
   }
   function resize(){
     if(!host.clientWidth || !host.clientHeight) return;
     renderer.setSize(host.clientWidth,host.clientHeight);
     camera.aspect=host.clientWidth/host.clientHeight;
     camera.updateProjectionMatrix();
-    const right=new THREE.Vector3(0,1,0).cross(viewDirection).normalize();
-    const up=viewDirection.clone().cross(right);
     const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.80;
     const horizontal=vertical*camera.aspect;
     const point=new THREE.Vector3();
-    assembledDistance=explodedDistance=0;
+    const assembled=[-Infinity,-Infinity,-Infinity,-Infinity];
+    const exploded=assembled.slice();
+    function include(extents){
+      const x=point.dot(right), y=point.dot(up), z=point.dot(viewDirection);
+      extents[0]=Math.max(extents[0], x+horizontal*z);
+      extents[1]=Math.max(extents[1],-x+horizontal*z);
+      extents[2]=Math.max(extents[2], y+vertical*z);
+      extents[3]=Math.max(extents[3],-y+vertical*z);
+    }
+    function fit([rightEdge,leftEdge,topEdge,bottomEdge]){
+      return {
+        distance:Math.max((rightEdge+leftEdge)/(2*horizontal),(topEdge+bottomEdge)/(2*vertical)),
+        x:(rightEdge-leftEdge)/2,
+        y:(topEdge-bottomEdge)/2,
+      };
+    }
     items.forEach((item,index)=>{
       item.traverse(mesh=>{
         if(!mesh.isMesh) return;
         const positions=mesh.geometry.attributes.position;
         for(let i=0;i<positions.count;i++){
           point.fromBufferAttribute(positions,i).sub(center);
-          assembledDistance=Math.max(assembledDistance,point.dot(viewDirection)+Math.max(Math.abs(point.dot(right))/horizontal,Math.abs(point.dot(up))/vertical));
+          include(assembled);
           point.add(offsets[index]);
-          explodedDistance=Math.max(explodedDistance,point.dot(viewDirection)+Math.max(Math.abs(point.dot(right))/horizontal,Math.abs(point.dot(up))/vertical));
+          include(exploded);
         }
       });
     });
+    assembledFrame=fit(assembled);
+    explodedFrame=fit(exploded);
     if(autoFrame) frame();
   }
   new ResizeObserver(resize).observe(host); resize();
@@ -148,7 +167,7 @@ try {
     current=reduced.matches?target:current+(target-current)*.15;
     if(Math.abs(current-target)<.001) current=target;
     items.forEach((mesh,i)=>mesh.position.copy(offsets[i]).multiplyScalar(current));
-    if(autoFrame && assembledDistance) frame();
+    if(autoFrame && assembledFrame) frame();
     controls.update();renderer.render(scene,camera);
   });
 } catch(error){status.textContent=error.message; console.error(error);}
