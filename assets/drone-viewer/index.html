@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quadcopter assembly</title>
+<title>Quadcopter CAD comparison</title>
 <style>
   :root{
     color-scheme:dark;
@@ -57,6 +57,7 @@
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <main>
   <div class="controls">
+    <button id="variant" type="button">Structure CAD</button>
     <button id="explode" type="button" disabled>Explode</button>
     <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
     <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
@@ -69,9 +70,18 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './OrbitControls.js';
+import { addCompleteParts } from './complete.js?v=5';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
+const modelUrl=new URL(location.href);
+const showComplete=modelUrl.searchParams.get('model')!=='structure';
+const variant=document.querySelector('#variant');
+variant.textContent=showComplete?'Structure CAD':'Complete CAD';
+variant.addEventListener('click',()=>{
+  modelUrl.searchParams.set('model',showComplete?'structure':'complete');
+  location.href=modelUrl.href;
+});
 try {
   const response=await fetch('./mesh.json?v=3');
   if (!response.ok) throw Error('Model data is unavailable');
@@ -108,18 +118,53 @@ try {
   carbon.map=fiberTexture;
   const standoff=materialFor(0x841f31,.32,.5);
   const plaMount=materialFor(0x16181c,.86);
-  const esc=materialFor(0x353941,.65);
+  const pcbFinish=materialFor(0xffffff,.66,.08);
+  pcbFinish.vertexColors=true;
+  const grommet=materialFor(0xe9ae12,.61);
+  const goldContact=materialFor(0xc8a450,.42,.55);
+  const solderMask=new THREE.Color(0x202226), chip=new THREE.Color(0x171819);
+  const connector=new THREE.Color(0xb4b8be), goldPad=new THREE.Color(0xbba05c);
+  function colorBoard(geometry,index){
+    const faces=geometry.toNonIndexed();
+    geometry.dispose();
+    const points=faces.attributes.position;
+    const colors=new Float32Array(points.count*3);
+    for(let i=0;i<points.count;i+=3){
+      const x=(points.getX(i)+points.getX(i+1)+points.getX(i+2))/3;
+      const y=(points.getY(i)+points.getY(i+1)+points.getY(i+2))/3;
+      const z=(points.getZ(i)+points.getZ(i+1)+points.getZ(i+2))/3;
+      let color=solderMask;
+      if(index===19 && z>14.1) color=x< -10.5 && y< -19.3 && y> -29.5?connector:chip;
+      if(index===18 && z>6.2) color=chip;
+      if(index===18 && Math.abs(x)>17 && z>4.8 && z<5.3) color=goldPad;
+      for(let j=0;j<3;j++) color.toArray(colors,(i+j)*3);
+    }
+    faces.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    return faces;
+  }
   const topPlateIndex=25;
   const carbonParts=new Set([1,4,8,9,24,topPlateIndex,26]);
   const standoffs=new Set([0,2,3,5,6,7,10,21]);
   const mounts=new Set([22,23]);
-  const escParts=new Set([11,12,13,14,18]);
+  const grommets=new Set([11,12,13,14,15,16,17,20]);
   const electronics=new THREE.Group(); group.add(electronics);
   let topPlate;
   const items=data.flatMap((part,index)=>{
-    const geometry=new THREE.BufferGeometry();
+    let geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(part.p,3));
     geometry.setIndex(part.i); geometry.computeVertexNormals();
+    if(standoffs.has(index)){
+      const bounds=new THREE.Box3().setFromBufferAttribute(geometry.attributes.position);
+      const location=bounds.getCenter(new THREE.Vector3());
+      const outside=new THREE.Shape();
+      outside.absarc(0,0,2.5,0,2*Math.PI,false);
+      const bore=new THREE.Path();
+      bore.absarc(0,0,1.5,0,2*Math.PI,true);
+      outside.holes.push(bore);
+      geometry.dispose();
+      geometry=new THREE.ExtrudeGeometry(outside,{depth:bounds.max.z-bounds.min.z,curveSegments:24,bevelEnabled:false});
+      geometry.translate(location.x,location.y,bounds.min.z);
+    }
     let material;
     if(carbonParts.has(index)){
       const uv=[];
@@ -128,19 +173,69 @@ try {
       material=carbon;
     } else if(standoffs.has(index)) material=standoff;
     else if(mounts.has(index)) material=plaMount;
-    else if(escParts.has(index)) material=esc;
+    else if(grommets.has(index)) material=grommet;
+    else if(index===18 || index===19){
+      geometry=colorBoard(geometry,index);
+      material=pcbFinish;
+    }
     else material=materialFor(part.color ? new THREE.Color(...part.color) : 0x41474e,.62);
     geometry.rotateX(-Math.PI/2);
     const mesh=new THREE.Mesh(geometry,material);
+    mesh.userData.sourceIndex=index;
     if(index===topPlateIndex) topPlate=mesh;
     if(index>=11 && index<=20){electronics.add(mesh);return [];}
     group.add(mesh);return [mesh];
   });
+  for(const y of [-36.2,-1.65]) for(let i=0;i<10;i++){
+    const pad=new THREE.BoxGeometry(.88,.13,1.95);
+    pad.translate(-9.45+i*2.1,13.87,-y);
+    electronics.add(new THREE.Mesh(pad,goldContact));
+  }
   items.push(electronics);
+  if(showComplete){
+    const additions=addCompleteParts();
+    group.add(...additions);
+    items.push(...additions);
+  }
   const bounds=new THREE.Box3().setFromObject(group), center=bounds.getCenter(new THREE.Vector3());
   const size=bounds.getSize(new THREE.Vector3()).length();
 
+  const topLift=54, middleLift=0, baseDrop=-20, mountLift=16, boardLift=36;
+  const electronicsBounds=new THREE.Box3().setFromObject(electronics);
+  const electronicsLift=(30+topLift+baseDrop)/2-electronicsBounds.getCenter(new THREE.Vector3()).y;
+  const fastenerAxes=new Set(items.map(item=>item.userData.fastener?.axis).filter(Boolean));
+  const standoffAxes=new Map([...fastenerAxes].filter(axis=>axis.standoffIndex!=null).map(axis=>[axis.standoffIndex,axis]));
+  function fastenerLift(axis,isBolt){
+    if(axis.mount) return isBolt?39:-8;
+    if(axis.standoffIndex!=null) return isBolt?101:-28;
+    return isBolt?30:-28;
+  }
+  const rotorAxes=new Map();
+  for(const item of items){
+    const rotor=item.userData.rotor;
+    if(rotor) rotorAxes.set(rotor.axis.arm,rotor.axis);
+  }
+  function rotorShift(axis){
+    return new THREE.Vector3(axis.x-center.x,0,-axis.y-center.z).normalize().multiplyScalar(size*.14);
+  }
   const offsets=items.map((mesh,i)=>{
+    const source=mesh.userData.sourceIndex;
+    const hardware=mesh.userData.fastener;
+    const rotor=mesh.userData.rotor;
+    if(rotor) return rotorShift(rotor.axis).setY(rotor.layer==='motor'?26:52);
+    if(rotorAxes.has(source)) return rotorShift(rotorAxes.get(source));
+    if(hardware) return new THREE.Vector3(0,fastenerLift(hardware.axis,hardware.isBolt),0);
+    if(standoffAxes.has(source)) return new THREE.Vector3(0,12,0);
+    if(showComplete){
+      if(source===25) return new THREE.Vector3(0,topLift,0);
+      if(source===24) return new THREE.Vector3(0,middleLift,0);
+      if(source===26) return new THREE.Vector3(0,baseDrop,0);
+      if(source===23) return new THREE.Vector3(0,9,0);
+      if(source===22) return new THREE.Vector3(0,mountLift,0);
+      if(mesh===electronics) return new THREE.Vector3(0,electronicsLift,0);
+      if(mesh.name==='Board on central mount') return new THREE.Vector3(0,boardLift,0);
+      if(mesh.name==='Front camera') return new THREE.Vector3(0,23,-28*Math.cos(Math.PI/6));
+    }
     const direction=new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3()).sub(center);
     if (direction.length()<size*.035) direction.y=(i%2===0?1:-1)*size*.07;
     direction.y*=2.4;
@@ -151,11 +246,56 @@ try {
   const pivot=plateBounds.getCenter(new THREE.Vector3());
   pivot.y=plateBounds.max.y;
   group.position.copy(pivot).negate();
+  const guideMaterial=new THREE.LineDashedMaterial({color:0x91a6ce,dashSize:2,gapSize:2,transparent:true,opacity:.85});
+  function addGuide(x,z,shift,low,high){
+    const distances=new THREE.Float32BufferAttribute(new Float32Array(2),1);
+    const points=new THREE.Float32BufferAttribute(new Float32Array(6),3);
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',points);
+    geometry.setAttribute('lineDistance',distances);
+    const line=new THREE.Line(geometry,guideMaterial);
+    line.frustumCulled=false;
+    line.visible=false;
+    group.add(line);
+    return {x,z,line,points,distances,shift,low,high};
+  }
+  const vertical=new THREE.Vector3();
+  const guides=[...fastenerAxes].map(axis=>addGuide(axis.x,axis.z,vertical,
+    fraction=>axis.bottom+fastenerLift(axis,false)*fraction,
+    fraction=>axis.top+fastenerLift(axis,true)*fraction));
+  if(showComplete){
+    for(const x of [-12.75,12.75]) for(const y of [16.735,42.235]){
+      guides.push(addGuide(x,-y,vertical,fraction=>21+mountLift*fraction,fraction=>21+boardLift*fraction));
+    }
+  }
+  function addCameraGuide(x,y,z){
+    const guide=addGuide(x,z,vertical,()=>y,()=>y);
+    guide.cameraAxis=true;
+    guides.push(guide);
+  }
+  if(showComplete){
+    for(const x of [-5.5,5.5]){
+      addCameraGuide(x,23.289,-81.556);
+      addCameraGuide(x,13.763,-87.056);
+    }
+    for(const x of [-4,4]) guides.push(addGuide(x,-82.074,vertical,()=>9,fraction=>9+9*fraction));
+    for(const x of [-15.256,15.244]) for(const y of [-34.195,-3.695]){
+      guides.push(addGuide(x,-y,vertical,fraction=>baseDrop*fraction,fraction=>electronicsLift*fraction));
+    }
+  }
+  for(const axis of rotorAxes.values()){
+    const shift=rotorShift(axis);
+    guides.push(addGuide(axis.x,-axis.y,shift,()=>6,fraction=>34+52*fraction));
+    for(const [x,y] of axis.holes){
+      guides.push(addGuide(x,-y,shift,()=>6,fraction=>6+26*fraction));
+    }
+  }
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,size/300,size*15);
   const elevation=THREE.MathUtils.degToRad(30);
-  const startDirection=new THREE.Vector3(.78,Math.hypot(.78,1.15)*Math.tan(elevation),1.15).normalize();
+  const front=showComplete?-1:1;
+  const startDirection=new THREE.Vector3(front*.78,Math.hypot(.78,1.15)*Math.tan(elevation),front*1.15).normalize();
   camera.position.copy(startDirection).multiplyScalar(size);
   const viewFill=new THREE.DirectionalLight('#ffffff',.95);
   viewFill.target.position.set(0,0,-1);
@@ -237,7 +377,27 @@ try {
     const orbit=!reduced.matches&&!interacting&&performance.now()>=resumeAt;
     current=reduced.matches?target:current+(target-current)*.15;
     if(Math.abs(current-target)<.001) current=target;
-    items.forEach((mesh,i)=>mesh.position.copy(offsets[i]).multiplyScalar(current));
+    items.forEach((mesh,i)=>{
+      mesh.position.copy(offsets[i]).multiplyScalar(current);
+
+    });
+    for(const {x,z,line,points,distances,shift,low,high,cameraAxis} of guides){
+      line.visible=current>.12;
+      if(!line.visible) continue;
+      const px=x+shift.x*current, pz=z+shift.z*current;
+      const from=low(current), to=high(current);
+      if(cameraAxis){
+        points.setXYZ(0,px,from+9*current,pz);
+        points.setXYZ(1,px,from+23*current,pz-28*Math.cos(Math.PI/6)*current);
+        distances.setX(1,28*current);
+      } else {
+        points.setXYZ(0,px,from,pz);
+        points.setXYZ(1,px,to,pz);
+        distances.setX(1,to-from);
+      }
+      points.needsUpdate=true;
+      distances.needsUpdate=true;
+    }
     controls.autoRotate=orbit;
     controls.enableDamping=!controls.autoRotate;
     controls.update(elapsed);renderer.render(scene,camera);
