@@ -30,6 +30,14 @@
   }
   #viewport{position:absolute;inset:0;overflow:hidden}
   canvas{display:block;touch-action:none}
+  .assembly-labels{position:absolute;inset:0;pointer-events:none}
+  .assembly-label,.assembly-label-line{position:absolute;top:0;left:0}
+  .assembly-label{
+    padding:.18rem .4rem;border:1px solid var(--control-line);border-radius:3px;
+    background:var(--control);color:var(--foreground);font:600 .75rem/1.3 system-ui;
+    white-space:nowrap;
+  }
+  .assembly-label-line{height:1px;background:var(--secondary);opacity:.65;transform-origin:0 50%}
   .controls{
     position:absolute;z-index:1;top:4rem;
     left:max(1.75rem,calc((100% - 75rem)/2));
@@ -74,6 +82,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './OrbitControls.js';
 import { addCompleteParts } from './complete.js?v=6';
+import { createAssemblyLabels } from './assembly-labels.js';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
@@ -281,6 +290,18 @@ try {
   }
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));host.append(renderer.domElement);
+  group.updateMatrixWorld(true);
+  const partByIndex=index=>items.find(part=>part.userData.sourceIndex===index);
+  const partByName=name=>additions.find(part=>part.name===name);
+  const labels=createAssemblyLabels(host,document.querySelector('.controls'),items,new Map([
+    [topPlate,'Top plate'],
+    [partByIndex(24),'Upper base plate'],
+    [partByIndex(26),'Lower base plate'],
+    [electronics,'Flight electronics'],
+    [partByName('Front camera'),'Front camera'],
+    [partByName('Motor 2'),'Motor'],
+    [partByName('Propeller 3'),'Propeller'],
+  ]));
   const camera=new THREE.OrthographicCamera(-1,1,1,-1,size/300,size*15);
   const elevation=THREE.MathUtils.degToRad(30);
   const startDirection=new THREE.Vector3(-.78,Math.hypot(.78,1.15)*Math.tan(elevation),-1.15).normalize();
@@ -317,7 +338,6 @@ try {
   });
   controls.addEventListener('end',()=>{interacting=false;deferOrbit();});
   let orbitHalfWidth=0, orbitHalfHeight=0;
-  group.updateMatrixWorld(true);
   const vertex=new THREE.Vector3();
   for(const item of items){
     const rotor=item.userData.rotor;
@@ -406,7 +426,9 @@ try {
     }
     controls.autoRotate=orbit;
     controls.enableDamping=!controls.autoRotate;
-    controls.update(elapsed);renderer.render(scene,camera);
+    controls.update(elapsed);
+    labels(camera,current);
+    renderer.render(scene,camera);
   });
 } catch(error){status.classList.remove('ready');status.textContent=error.message;console.error(error);}
 </script>
