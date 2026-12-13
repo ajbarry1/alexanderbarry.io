@@ -69,7 +69,7 @@
     button,label{font-size:.875rem}
   }
 </style>
-<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.js?v=23"}}</script>
 <main>
   <div class="controls">
     <button id="explode" type="button" disabled>Exploded View</button>
@@ -83,16 +83,19 @@
   <p id="status" role="status">Loading assembly…</p>
 </main>
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from './OrbitControls.js';
-import { addCompleteParts } from './complete.js?v=7';
-import { createAssemblyLabels } from './assembly-labels.js?v=3';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
 const autoRotate=document.querySelector('#auto-rotate');
 try {
-  const response=await fetch('./mesh.json?v=3');
+  const [THREE, { OrbitControls }, { addCompleteParts }, { createAssemblyLabels }, response] =
+    await Promise.all([
+      import('three'),
+      import('./OrbitControls.js?v=23'),
+      import('./complete.js?v=23'),
+      import('./assembly-labels.js?v=23'),
+      fetch('./mesh.json?v=23', { signal: AbortSignal.timeout(20000) }),
+    ]);
   if (!response.ok) throw Error('Model data is unavailable');
   const data=await response.json();
   const scene=new THREE.Scene(), group=new THREE.Group();
@@ -448,6 +451,6 @@ try {
     renderer.render(scene,camera);
     labels(camera,current,time);
   });
-} catch(error){status.classList.remove('ready');status.textContent=error.message;console.error(error);}
+} catch(error){status.classList.remove('ready');status.textContent='The assembly could not load. Refresh the page to try again.';console.error(error);}
 </script>
 </html>
