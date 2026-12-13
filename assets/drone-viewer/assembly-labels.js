@@ -1,12 +1,37 @@
 import * as THREE from 'three';
 
 const padding = 8;
-const directions = [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]];
-const distances = [12, 24, 42, 64, 90, 120, 150];
+const anchorRows = [.5, .35, .65, .2, .8];
+const leaderLengths = [14, 26, 38];
 
-function overlaps(a, b) {
-  return a.left < b.right + padding && a.right > b.left - padding &&
-    a.top < b.bottom + padding && a.bottom > b.top - padding;
+function overlaps(a, b, gap = padding) {
+  return a.left < b.right + gap && a.right > b.left - gap &&
+    a.top < b.bottom + gap && a.bottom > b.top - gap;
+}
+
+function findPlacement(screen, size, sides, viewport, occupied) {
+  const {width, height} = viewport;
+  for (const row of anchorRows) {
+    const y = Math.round(THREE.MathUtils.lerp(screen.top, screen.bottom, row));
+    for (const side of sides) {
+      const anchor = side === 1 ? screen.right + 2 : screen.left - 2;
+      for (const length of leaderLengths) {
+        const end = anchor + side * length;
+        const left = side === 1 ? end : end - size.width;
+        const top = Math.round(y - size.height / 2);
+        const rect = {left, top, right: left + size.width, bottom: top + size.height};
+        if (rect.left < padding || rect.right > width - padding ||
+            rect.top < padding || rect.bottom > height - padding ||
+            occupied.some(other => overlaps(rect, other))) continue;
+
+        const line = {left: Math.min(anchor, end), right: Math.max(anchor, end), top: y, bottom: y + 1};
+        if (line.left < padding || line.right > width - padding ||
+            occupied.some(other => other !== screen && overlaps(line, other, 2))) continue;
+
+        return {rect, line, length, side};
+      }
+    }
+  }
 }
 
 export function createAssemblyLabels(host, toolbar, items, names) {
@@ -30,14 +55,15 @@ export function createAssemblyLabels(host, toolbar, items, names) {
     return {item, bounds, screen: {}};
   });
 
-  const labels = parts.filter(({item}) => names.has(item)).map(part => {
+  const partsByItem = new Map(parts.map(part => [part.item, part]));
+  const labels = [...names].filter(([item]) => partsByItem.has(item)).map(([item, name]) => {
     const text = document.createElement('span');
     const leader = document.createElement('span');
     text.className = 'assembly-label';
     leader.className = 'assembly-label-line';
-    text.textContent = names.get(part.item);
+    text.textContent = name;
     layer.append(leader, text);
-    return {part, text, leader, direction: 0};
+    return {part: partsByItem.get(item), text, leader, side: null};
   });
 
   return (camera, separation) => {
@@ -76,46 +102,30 @@ export function createAssemblyLabels(host, toolbar, items, names) {
       bottom: toolbar.offsetTop + toolbar.offsetHeight,
     });
     const sizes = labels.map(({text}) => ({width: text.offsetWidth, height: text.offsetHeight}));
+    const viewport = {width, height};
+    const limit = width < 600 ? 3 : 4;
+    let visible = 0;
 
     labels.forEach((label, index) => {
       const {screen} = label.part;
-      const {text, leader, direction} = label;
-      const size = sizes[index];
+      const {text, leader} = label;
       const cx = (screen.left + screen.right) / 2;
       const cy = (screen.top + screen.bottom) / 2;
-      let placement;
-      if (cx >= 0 && cx <= width && cy >= 0 && cy <= height) {
-        for (const distance of distances) {
-          for (let i = 0; i < directions.length; i++) {
-            const side = (direction + i) % directions.length;
-            const [dx, dy] = directions[side];
-            const x = cx + dx * (distance + (screen.right - screen.left + size.width) / 2);
-            const y = cy + dy * (distance + (screen.bottom - screen.top + size.height) / 2);
-            const left = x - size.width / 2;
-            const top = y - size.height / 2;
-            const rect = {left, top, right: left + size.width, bottom: top + size.height};
-            if (rect.left < padding || rect.right > width - padding ||
-                rect.top < padding || rect.bottom > height - padding ||
-                occupied.some(other => overlaps(rect, other))) continue;
-            placement = {rect, x, y, side, dx, dy};
-            break;
-          }
-          if (placement) break;
-        }
-      }
+      const side = label.side ?? (cx < width / 2 ? -1 : 1);
+      const onScreen = cx >= 0 && cx <= width && cy >= 0 && cy <= height;
+      const placement = visible < limit && onScreen
+        ? findPlacement(screen, sizes[index], [side, -side], viewport, occupied)
+        : null;
 
       text.style.visibility = leader.style.visibility = placement ? 'visible' : 'hidden';
       if (!placement) return;
-      const {rect, x, y, side, dx, dy} = placement;
-      const ax = dx > 0 ? screen.right : dx < 0 ? screen.left : cx;
-      const ay = dy > 0 ? screen.bottom : dy < 0 ? screen.top : cy;
-      const ex = x - dx * size.width / 2;
-      const ey = y - dy * size.height / 2;
-      label.direction = side;
+      const {rect, line, length} = placement;
+      label.side = placement.side;
       text.style.transform = `translate(${rect.left}px, ${rect.top}px)`;
-      leader.style.width = `${Math.hypot(ex - ax, ey - ay)}px`;
-      leader.style.transform = `translate(${ax}px, ${ay}px) rotate(${Math.atan2(ey - ay, ex - ax)}rad)`;
-      occupied.push(rect);
+      leader.style.width = `${length}px`;
+      leader.style.transform = `translate(${line.left}px, ${line.top}px)`;
+      occupied.push(rect, line);
+      visible++;
     });
   };
 }
