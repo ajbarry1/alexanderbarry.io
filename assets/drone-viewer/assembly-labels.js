@@ -2,49 +2,104 @@ import * as THREE from 'three';
 
 const padding = 8;
 const anchorRows = [.5, .35, .65, .2, .8];
-const leaderLengths = [14, 26, 38];
+const leaderOffsets = [0, -14, 14, -25, 25];
+const leaderGap = 13;
+const maxLeaderLength = 56;
 
-function overlaps(a, b, gap = padding) {
+function overlaps(a, b, gap) {
   return a.left < b.right + gap && a.right > b.left - gap &&
     a.top < b.bottom + gap && a.bottom > b.top - gap;
 }
 
-function findPlacement(screen, size, sides, viewport, occupied) {
-  const {width, height} = viewport;
+function contains(rect, {x, y}) {
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+function cross(a, b, c) {
+  return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+}
+
+function segmentsIntersect({start: a, end: b}, {start: c, end: d}) {
+  return Math.max(Math.min(a.x, b.x), Math.min(c.x, d.x)) <= Math.min(Math.max(a.x, b.x), Math.max(c.x, d.x)) &&
+    Math.max(Math.min(a.y, b.y), Math.min(c.y, d.y)) <= Math.min(Math.max(a.y, b.y), Math.max(c.y, d.y)) &&
+    cross(a, b, c) * cross(a, b, d) <= 0 && cross(c, d, a) * cross(c, d, b) <= 0;
+}
+
+function lineHitsRect(line, rect) {
+  if (contains(rect, line.start) || contains(rect, line.end)) return true;
+  const corners = [
+    {x: rect.left, y: rect.top}, {x: rect.right, y: rect.top},
+    {x: rect.right, y: rect.bottom}, {x: rect.left, y: rect.bottom},
+  ];
+  return corners.some((start, index) => segmentsIntersect(line, {start, end: corners[(index + 1) % 4]}));
+}
+
+function placeLabel(label, size, viewport, occupied, textBlocks, callouts, pick) {
+  const {part} = label;
+  const {screen} = part;
+  const horizontal = screen.left + screen.right < viewport.right ? -1 : 1;
+  const vertical = screen.top + screen.bottom < viewport.bottom ? -1 : 1;
+  const directions = [[horizontal, 0], [-horizontal, 0], [0, vertical], [0, -vertical]];
+  if (label.direction) {
+    directions.unshift(...directions.splice(directions.findIndex(([x, y]) =>
+      x === label.direction[0] && y === label.direction[1]), 1));
+  }
   for (const row of anchorRows) {
-    const y = Math.round(THREE.MathUtils.lerp(screen.top, screen.bottom, row));
-    for (const side of sides) {
-      const anchor = side === 1 ? screen.right + 2 : screen.left - 2;
-      for (const length of leaderLengths) {
-        const end = anchor + side * length;
-        const left = side === 1 ? end : end - size.width;
-        const top = Math.round(y - size.height / 2);
+    for (const direction of directions) {
+      const [dx, dy] = direction;
+      const x = dx ? (dx > 0 ? screen.right : screen.left)
+        : Math.round(THREE.MathUtils.lerp(screen.left, screen.right, row));
+      const y = dy ? (dy > 0 ? screen.bottom : screen.top)
+        : Math.round(THREE.MathUtils.lerp(screen.top, screen.bottom, row));
+      let start;
+      for (const offset of leaderOffsets) {
+        const end = {x: x + dx * leaderGap + dy * offset, y: y + dy * leaderGap + dx * offset};
+        const left = end.x - size.width * (1 - dx) / 2;
+        const top = end.y - size.height * (1 - dy) / 2;
         const rect = {left, top, right: left + size.width, bottom: top + size.height};
-        if (rect.left < padding || rect.right > width - padding ||
-            rect.top < padding || rect.bottom > height - padding ||
-            occupied.some(other => overlaps(rect, other))) continue;
+        if (rect.left < viewport.left || rect.right > viewport.right ||
+            rect.top < viewport.top || rect.bottom > viewport.bottom ||
+            occupied.some(other => overlaps(rect, other, 4)) ||
+            callouts.some(line => lineHitsRect(line, rect))) continue;
 
-        const line = {left: Math.min(anchor, end), right: Math.max(anchor, end), top: y, bottom: y + 1};
-        if (line.left < padding || line.right > width - padding ||
-            occupied.some(other => other !== screen && overlaps(line, other, 2))) continue;
-
-        return {rect, line, length, side};
+        if (!start) {
+          const span = dx ? screen.right - screen.left : screen.bottom - screen.top;
+          start = [2, span * .12, span * .26, span * .42]
+            .map(inset => ({x: x - dx * inset, y: y - dy * inset}))
+            .find(anchor => contains(viewport, anchor) && pick(anchor) === part);
+          if (!start) break;
+        }
+        const line = {start, end};
+        const angle = Math.atan2(end.y - start.y, end.x - start.x);
+        const length = Math.hypot(end.x - start.x, end.y - start.y);
+        if (length > maxLeaderLength ||
+            callouts.some(other => segmentsIntersect(line, other)) ||
+            textBlocks.some(other => lineHitsRect(line, other))) continue;
+        return {rect, line, length, angle, direction};
       }
     }
   }
 }
 
-export function createAssemblyLabels(host, toolbar, items, names) {
+export function createAssemblyLabels(host, toolbar, components) {
   const layer = document.createElement('div');
   layer.className = 'assembly-labels';
   layer.setAttribute('aria-hidden', 'true');
   layer.hidden = true;
   host.append(layer);
 
+  const readout = document.createElement('span');
+  readout.className = 'assembly-part-readout';
+  readout.hidden = true;
+  toolbar.append(readout);
+
   const point = new THREE.Vector3();
-  const parts = items.map(item => {
-    const bounds = new THREE.Box3().setFromObject(item);
-    const rotor = item.userData.rotor;
+  const cursor = new THREE.Vector2();
+  const raycaster = new THREE.Raycaster();
+  const parts = components.map(component => {
+    const {object} = component;
+    const bounds = new THREE.Box3().setFromObject(object);
+    const rotor = object.userData.rotor;
     if (rotor?.spin) {
       rotor.spin.getWorldPosition(point);
       bounds.min.x = point.x - rotor.radius;
@@ -52,80 +107,151 @@ export function createAssemblyLabels(host, toolbar, items, names) {
       bounds.min.z = point.z - rotor.radius;
       bounds.max.z = point.z + rotor.radius;
     }
-    return {item, bounds, screen: {}};
+    const corners = [];
+    for (const x of [bounds.min.x, bounds.max.x]) {
+      for (const y of [bounds.min.y, bounds.max.y]) {
+        for (const z of [bounds.min.z, bounds.max.z]) corners.push(new THREE.Vector3(x, y, z));
+      }
+    }
+    return {...component, corners, screen: {}};
   });
 
-  const partsByItem = new Map(parts.map(part => [part.item, part]));
-  const labels = [...names].filter(([item]) => partsByItem.has(item)).map(([item, name]) => {
+  const labels = parts.map(part => {
     const text = document.createElement('span');
     const leader = document.createElement('span');
     text.className = 'assembly-label';
     leader.className = 'assembly-label-line';
-    text.textContent = name;
+    text.textContent = part.name;
+    text.hidden = leader.hidden = true;
     layer.append(leader, text);
-    return {part: partsByItem.get(item), text, leader, side: null};
+    return {part, text, leader, direction: null};
   });
+  const partsByObject = new Map(parts.map(part => [part.object, part]));
+  const labelsByPart = new Map(labels.map(label => [label.part, label]));
+  const automaticLabels = labels.filter(label => label.part.automatic);
+  let pointer, press, tap, tappedPart, lastUpdate = -Infinity;
+  let lastPointer, lastSeparation, lastWidth, lastHeight, lastToolbarHeight, lastZoom;
+  const lastView = new THREE.Matrix4();
+  let activeLabels = [];
 
-  return (camera, separation) => {
+  function pointerPosition(event) {
+    const box = host.getBoundingClientRect();
+    return {x: event.clientX - box.left, y: event.clientY - box.top};
+  }
+
+  host.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') pointer = event.buttons ? undefined : pointerPosition(event);
+  });
+  host.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') pointer = undefined;
+  });
+  host.addEventListener('pointerdown', event => {
+    pointer = tap = tappedPart = undefined;
+    press = pointerPosition(event);
+  });
+  host.addEventListener('pointerup', event => {
+    const end = pointerPosition(event);
+    if (press && Math.hypot(end.x - press.x, end.y - press.y) < 8) tap = end;
+    press = undefined;
+  });
+  host.addEventListener('pointercancel', () => { pointer = press = undefined; });
+
+  return (camera, separation, time) => {
     const opacity = THREE.MathUtils.smoothstep(separation, .5, .78);
     const hidden = opacity === 0;
     if (layer.hidden !== hidden) layer.hidden = hidden;
-    if (hidden) return;
+    if (hidden) {
+      if (!readout.hidden) readout.hidden = true;
+      tap = tappedPart = undefined;
+      lastSeparation = undefined;
+      return;
+    }
     layer.style.opacity = opacity;
+    if (time - lastUpdate < 30) return;
 
     const width = host.clientWidth;
     const height = host.clientHeight;
-    camera.updateMatrixWorld();
-    for (const {item, bounds, screen} of parts) {
+    const toolbarHeight = toolbar.offsetHeight;
+    if (!tap && pointer === lastPointer && separation === lastSeparation &&
+        width === lastWidth && height === lastHeight && toolbarHeight === lastToolbarHeight &&
+        camera.zoom === lastZoom && lastView.equals(camera.matrixWorld)) return;
+    lastUpdate = time;
+    lastPointer = pointer;
+    lastSeparation = separation;
+    lastWidth = width;
+    lastHeight = height;
+    lastToolbarHeight = toolbarHeight;
+    lastZoom = camera.zoom;
+    lastView.copy(camera.matrixWorld);
+    const viewport = {left: padding, top: padding, right: width - padding, bottom: height - padding};
+    for (const {object, owner, corners, screen} of parts) {
       screen.left = screen.top = Infinity;
       screen.right = screen.bottom = -Infinity;
-      for (const x of [bounds.min.x, bounds.max.x]) {
-        for (const y of [bounds.min.y, bounds.max.y]) {
-          for (const z of [bounds.min.z, bounds.max.z]) {
-            point.set(x, y, z).add(item.position).project(camera);
-            const px = (point.x + 1) * width / 2;
-            const py = (1 - point.y) * height / 2;
-            screen.left = Math.min(screen.left, px);
-            screen.right = Math.max(screen.right, px);
-            screen.top = Math.min(screen.top, py);
-            screen.bottom = Math.max(screen.bottom, py);
-          }
-        }
+      for (const corner of corners) {
+        point.copy(corner).add((owner ?? object).position).project(camera);
+        const x = (point.x + 1) * width / 2;
+        const y = (1 - point.y) * height / 2;
+        screen.left = Math.min(screen.left, x);
+        screen.right = Math.max(screen.right, x);
+        screen.top = Math.min(screen.top, y);
+        screen.bottom = Math.max(screen.bottom, y);
       }
     }
 
-    const occupied = parts.map(({screen}) => screen);
-    occupied.push({
+    function pick(position) {
+      cursor.set(position.x * 2 / width - 1, 1 - position.y * 2 / height);
+      raycaster.setFromCamera(cursor, camera);
+      const objects = parts.filter(part => contains(part.screen, position)).map(part => part.object);
+      let object = raycaster.intersectObjects(objects, true)[0]?.object;
+      while (object && !partsByObject.has(object)) object = object.parent;
+      return partsByObject.get(object);
+    }
+
+    if (tap) {
+      tappedPart = pick(tap);
+      tap = undefined;
+    }
+    const selected = pointer ? pick(pointer) : tappedPart;
+    const selectedLabel = labelsByPart.get(selected);
+    const toolbarRect = {
       left: toolbar.offsetLeft,
       right: toolbar.offsetLeft + toolbar.offsetWidth,
       top: toolbar.offsetTop,
-      bottom: toolbar.offsetTop + toolbar.offsetHeight,
-    });
-    const sizes = labels.map(({text}) => ({width: text.offsetWidth, height: text.offsetHeight}));
-    const viewport = {width, height};
-    const limit = width < 600 ? 3 : 4;
-    let visible = 0;
+      bottom: toolbar.offsetTop + toolbarHeight,
+    };
+    const occupied = [...parts.map(({screen}) => screen), toolbarRect];
+    const textBlocks = [toolbarRect];
+    const callouts = [];
+    const candidates = selectedLabel
+      ? [selectedLabel, ...automaticLabels.filter(label => label !== selectedLabel)]
+      : automaticLabels;
+    for (const {text, leader} of activeLabels) text.hidden = leader.hidden = true;
+    activeLabels = [];
 
-    labels.forEach((label, index) => {
-      const {screen} = label.part;
-      const {text, leader} = label;
-      const cx = (screen.left + screen.right) / 2;
-      const cy = (screen.top + screen.bottom) / 2;
-      const side = label.side ?? (cx < width / 2 ? -1 : 1);
-      const onScreen = cx >= 0 && cx <= width && cy >= 0 && cy <= height;
-      const placement = visible < limit && onScreen
-        ? findPlacement(screen, sizes[index], [side, -side], viewport, occupied)
-        : null;
-
-      text.style.visibility = leader.style.visibility = placement ? 'visible' : 'hidden';
+    for (const label of candidates) label.text.hidden = false;
+    const sizes = candidates.map(({text}) => ({width: text.offsetWidth, height: text.offsetHeight}));
+    let selectedVisible = false;
+    candidates.forEach((label, index) => {
+      const {text, leader, part} = label;
+      if (!overlaps(part.screen, viewport, 0)) {
+        text.hidden = true;
+        return;
+      }
+      const placement = placeLabel(label, sizes[index], viewport, occupied, textBlocks, callouts, pick);
+      text.hidden = leader.hidden = !placement;
       if (!placement) return;
-      const {rect, line, length} = placement;
-      label.side = placement.side;
+      const {rect, line, length, angle, direction} = placement;
+      label.direction = direction;
       text.style.transform = `translate(${rect.left}px, ${rect.top}px)`;
       leader.style.width = `${length}px`;
-      leader.style.transform = `translate(${line.left}px, ${line.top}px)`;
-      occupied.push(rect, line);
-      visible++;
+      leader.style.transform = `translate(${line.start.x}px, ${line.start.y}px) rotate(${angle}rad)`;
+      occupied.push(rect);
+      textBlocks.push(rect);
+      callouts.push(line);
+      activeLabels.push(label);
+      if (label === selectedLabel) selectedVisible = true;
     });
+    readout.hidden = !selected || selectedVisible;
+    if (!readout.hidden) readout.textContent = selected.name;
   };
 }
