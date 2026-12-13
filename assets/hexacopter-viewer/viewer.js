@@ -10,14 +10,15 @@ const autoRotate = document.querySelector('#auto-rotate');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function readAssembly() {
-  const response = await fetch('./assembly.bin.gz', { signal: AbortSignal.timeout(20000) });
+  const response = await fetch('./assembly.bin.gz?v=2', { signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw Error('Model data is unavailable');
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
   const data = await new Response(stream).arrayBuffer();
   const headerLength = new DataView(data).getUint32(0, true);
   const header = new TextDecoder().decode(new Uint8Array(data, 4, headerLength));
   let cursor = 4 + headerLength;
-  const parts = JSON.parse(header).map(part => {
+  const { parts: metadata, guides } = JSON.parse(header);
+  const parts = metadata.map(part => {
     const positions = new Int16Array(data, cursor, part.vertices * 3);
     cursor += positions.byteLength;
     const indices = new Uint16Array(data, cursor, part.indices);
@@ -25,7 +26,7 @@ async function readAssembly() {
     return { ...part, positions, indices };
   });
   if (cursor !== data.byteLength) throw Error('Model data is incomplete');
-  return parts;
+  return { parts, guides };
 }
 
 async function loadViewer() {
@@ -55,7 +56,8 @@ async function loadViewer() {
   const model = new THREE.Group();
   scene.add(model);
   const materials = new Map();
-  const parts = data.map(({ color, move, positions, indices }) => {
+  const toWorld = ([x, y, z]) => new THREE.Vector3(x, z, -y);
+  const parts = data.parts.map(({ color, move, positions, indices, strapExtension }) => {
     const coords = new Float32Array(positions.length);
     // Convert STEP's Z-up millimeters to the viewer's Y-up axes.
     for (let i = 0; i < coords.length; i += 3) {
@@ -74,8 +76,62 @@ async function loadViewer() {
     }
     const mesh = new THREE.Mesh(geometry, materials.get(color));
     model.add(mesh);
-    return { mesh, offset: new THREE.Vector3(move[0], move[2], -move[1]) };
+    const offset = toWorld(move);
+    if (!strapExtension) return { mesh, offset };
+    const base = coords.slice();
+    const stretch = new Float32Array(coords.length / 3);
+    for (let i = 0; i < stretch.length; i++) {
+      // The ends follow the tank. The lower loop stays wrapped around the cradle.
+      const height = base[3 * i + 1];
+      stretch[i] = strapExtension * THREE.MathUtils.smoothstep(-height, 76, 170);
+    }
+    return { mesh, offset, base, stretch };
   });
+
+  const guideMaterial = new THREE.LineDashedMaterial({
+    color: matchMedia('(prefers-color-scheme: light)').matches ? '#384450' : '#dee9f4',
+    dashSize: 9, gapSize: 6, transparent: true, opacity: 0, depthWrite: false,
+  });
+  const guides = data.guides.map(([from, fromMove, to, toMove]) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    geometry.setAttribute('lineDistance', new THREE.BufferAttribute(new Float32Array(2), 1));
+    const line = new THREE.Line(geometry, guideMaterial);
+    line.frustumCulled = false;
+    line.visible = false;
+    scene.add(line);
+    return { line, from: toWorld(from), fromMove: toWorld(fromMove), to: toWorld(to), toMove: toWorld(toMove) };
+  });
+  const guideStart = new THREE.Vector3();
+  const guideEnd = new THREE.Vector3();
+
+  function separate(amount) {
+    for (const { mesh, offset, base, stretch } of parts) {
+      mesh.position.copy(offset).multiplyScalar(amount);
+      if (stretch) {
+        const position = mesh.geometry.attributes.position;
+        for (let i = 0; i < stretch.length; i++) {
+          position.setY(i, base[3 * i + 1] + stretch[i] * amount);
+        }
+        position.needsUpdate = true;
+        mesh.geometry.computeVertexNormals();
+        mesh.geometry.computeBoundingSphere();
+      }
+    }
+    guideMaterial.opacity = .78 * THREE.MathUtils.smoothstep(amount, .15, .5);
+    for (const { line, from, fromMove, to, toMove } of guides) {
+      line.visible = guideMaterial.opacity > 0;
+      if (!line.visible) continue;
+      guideStart.copy(from).addScaledVector(fromMove, amount);
+      guideEnd.copy(to).addScaledVector(toMove, amount);
+      const { position, lineDistance } = line.geometry.attributes;
+      position.setXYZ(0, guideStart.x, guideStart.y, guideStart.z);
+      position.setXYZ(1, guideEnd.x, guideEnd.y, guideEnd.z);
+      lineDistance.setX(1, guideStart.distanceTo(guideEnd));
+      position.needsUpdate = true;
+      lineDistance.needsUpdate = true;
+    }
+  }
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
@@ -189,7 +245,7 @@ async function loadViewer() {
     if (separation !== target) {
       separation = reducedMotion || Math.abs(separation - target) < .001
         ? target : THREE.MathUtils.damp(separation, target, 7, elapsed);
-      parts.forEach(({ mesh, offset }) => mesh.position.copy(offset).multiplyScalar(separation));
+      separate(separation);
       fit();
     }
     controls.autoRotate = rotate && !interacting && target === 0 && now >= resumeAt;
