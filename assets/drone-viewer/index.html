@@ -338,9 +338,17 @@ try {
   controls.enablePan=false;
   controls.minZoom=.4;
   controls.maxZoom=4;
+  const wheelRay=new THREE.Raycaster();
+  const wheelPointer=new THREE.Vector2();
   renderer.domElement.addEventListener('wheel',event=>{
-    if(!event.ctrlKey && !event.metaKey) event.stopImmediatePropagation();
-  },{capture:true});
+    const rect=renderer.domElement.getBoundingClientRect();
+    wheelPointer.set(
+      2*(event.clientX-rect.left)/rect.width-1,
+      1-2*(event.clientY-rect.top)/rect.height
+    );
+    wheelRay.setFromCamera(wheelPointer,camera);
+    if(!wheelRay.intersectObjects(items,true).length) event.stopImmediatePropagation();
+  },{capture:true,passive:true});
   controls.autoRotateSpeed=.75;
   controls.addEventListener('start',()=>{
     interacting=true;
