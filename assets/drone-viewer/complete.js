@@ -116,6 +116,44 @@ export function addCompleteParts() {
     propeller(axis,i);
   });
 
+  const battery=part('Battery pack');
+  const batteryStation=35;
+  const packOutline=new THREE.Shape();
+  packOutline.moveTo(-14.5,-35.5);
+  packOutline.lineTo(14.5,-35.5);
+  packOutline.lineTo(14.5,35.5);
+  packOutline.lineTo(-14.5,35.5);
+  packOutline.closePath();
+  const pack=new THREE.ExtrudeGeometry(packOutline,{
+    depth:31,bevelEnabled:true,bevelThickness:1.5,bevelSize:1.5,bevelSegments:3,
+  });
+  mesh(battery,pack,finish(0x242628,.44,.03),0,batteryStation,35.5);
+  box(battery,black,0,batteryStation,33,26,69,2);
+  const wrapMark=finish(0x527c32,.59,.02);
+  for(const side of [-1,1]){
+    box(battery,wrapMark,side*16.05,batteryStation,61,.15,66,5);
+    box(battery,wrapMark,side*16.05,batteryStation,41,.15,66,3);
+  }
+
+  // The visible part of the strap wraps over the pack and meets the top plate.
+  const strap=new THREE.Shape();
+  strap.moveTo(-20.6,32);
+  strap.lineTo(-17,65);
+  strap.quadraticCurveTo(-16.6,69.3,-12.7,69.3);
+  strap.lineTo(12.7,69.3);
+  strap.quadraticCurveTo(16.6,69.3,17,65);
+  strap.lineTo(20.6,32);
+  strap.lineTo(19.4,32);
+  strap.lineTo(15.8,64.9);
+  strap.quadraticCurveTo(15.5,68.1,12.7,68.1);
+  strap.lineTo(-12.7,68.1);
+  strap.quadraticCurveTo(-15.5,68.1,-15.8,64.9);
+  strap.lineTo(-19.4,32);
+  strap.closePath();
+  const strapGeometry=new THREE.ExtrudeGeometry(strap,{depth:18,bevelEnabled:false,curveSegments:12});
+  strapGeometry.translate(0,0,-batteryStation-9);
+  battery.add(new THREE.Mesh(strapGeometry,finish(0x161719,.93,0)));
+
   const camera=part('Front camera');
   const cameraBoard=new THREE.Shape();
   for(const [i,[x,y]] of [[0,[-6.6,-6.6]],[1,[6.6,-6.6]],[2,[6.6,6.6]],[3,[-6.6,6.6]]]){

@@ -85,7 +85,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from './OrbitControls.js';
-import { addCompleteParts } from './complete.js?v=6';
+import { addCompleteParts } from './complete.js?v=7';
 import { createAssemblyLabels } from './assembly-labels.js?v=3';
 const host=document.querySelector('#viewport'), slider=document.querySelector('#spread');
 const toggle=document.querySelector('#explode'), reset=document.querySelector('#reset'), status=document.querySelector('#status');
@@ -239,6 +239,7 @@ try {
     if(source===26) return new THREE.Vector3(0,baseDrop,0);
     if(source===23) return new THREE.Vector3(0,9,0);
     if(source===22) return new THREE.Vector3(0,mountLift,0);
+    if(mesh.name==='Battery pack') return new THREE.Vector3(0,107,0);
     if(mesh===electronics) return new THREE.Vector3(0,electronicsLift,0);
     if(mesh.name==='Board on central mount') return new THREE.Vector3(0,boardLift,0);
     if(mesh.name==='Front camera') return new THREE.Vector3(0,23,-28*Math.cos(Math.PI/6));
@@ -348,7 +349,7 @@ try {
   controls.addEventListener('end',()=>{interacting=false;deferOrbit();});
   let orbitHalfWidth=0, orbitHalfHeight=0;
   const vertex=new THREE.Vector3();
-  for(const item of items){
+  for(const [index,item] of items.entries()){
     const rotor=item.userData.rotor;
     const sweptRadius=rotor?.spin?Math.hypot(rotor.axis.x-pivot.x,-rotor.axis.y-pivot.z)+rotor.radius:0;
     item.traverse(mesh=>{
@@ -356,7 +357,7 @@ try {
       const positions=mesh.geometry.attributes.position;
       for(let i=0;i<positions.count;i++){
         vertex.fromBufferAttribute(positions,i).applyMatrix4(mesh.matrixWorld);
-        const height=Math.abs(vertex.y);
+        const height=Math.abs(vertex.y+(item.name==='Battery pack'?offsets[index].y:0));
         const radius=sweptRadius||Math.hypot(vertex.x,vertex.z);
         orbitHalfWidth=Math.max(orbitHalfWidth,radius);
         orbitHalfHeight=Math.max(orbitHalfHeight,height*Math.cos(elevation)+radius*Math.sin(elevation));
