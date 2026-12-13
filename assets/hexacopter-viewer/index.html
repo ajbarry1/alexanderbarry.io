@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agricultural hexacopter CAD</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --foreground:#f0f2f6;--secondary:#d0d7e0;
+    --control:#252b33ed;--control-line:#ffffff36;
+    --action:#3457df;--accent:#a4b8ff;
+    --brush-dark:#15191e16;--brush-light:#ffffff0c;
+    --stage:#62686e;
+  }
+  @media(prefers-color-scheme:light){
+    :root{
+      color-scheme:light;
+      --foreground:#172034;--secondary:#515563;
+      --control:#ffffffd9;--control-line:#1720342b;
+      --action:#1938e0;--accent:#1938e0;
+      --brush-dark:#14171907;--brush-light:#ffffff35;
+      --stage:#e8e9ea;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--foreground);font:1rem system-ui}
+  main{
+    position:relative;height:100dvh;
+    background:repeating-linear-gradient(0deg,var(--brush-dark) 0 1px,transparent 1px 3px,var(--brush-light) 3px 4px,transparent 4px 7px) var(--stage);
+  }
+  #viewport{position:absolute;inset:0;overflow:hidden}
+  #poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  #status{padding:.3rem .55rem;background:var(--control);border-radius:3px;max-width:calc(100% - 3.5rem)}
+  canvas{display:block;touch-action:none}
+  .controls{
+    position:absolute;z-index:1;top:4rem;
+    left:max(1.75rem,calc((100% - 75rem)/2));
+    right:max(1.75rem,calc((100% - 75rem)/2));
+    display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;
+    pointer-events:none;
+  }
+  .controls > *{pointer-events:auto}
+  button,label{min-height:2.5rem;border-radius:3px}
+  button{padding:.45rem .75rem;border:1px solid var(--control-line);background:var(--control);color:inherit;font:inherit}
+  #explode{inline-size:8.5rem;flex:none;background:var(--action);border-color:var(--action);color:white}
+  #auto-rotate[aria-pressed="true"]{border-color:var(--accent)}
+  button:enabled{cursor:pointer}
+  button:enabled:hover{filter:brightness(1.14)}
+  button:enabled:active{filter:brightness(.91)}
+  @media(prefers-color-scheme:light){button:enabled:hover{filter:brightness(.94)}}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  button:disabled{opacity:.55}
+  label{display:flex;align-items:center;gap:.5rem;padding:.3rem .65rem;background:var(--control)}
+  label input{width:clamp(4rem,10vw,8rem);accent-color:var(--accent)}
+  #status{position:absolute;left:1.75rem;bottom:.75rem;margin:0;color:var(--secondary)}
+  #status.ready{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  @media(max-width:570px){
+    .controls{left:1rem;right:1rem}
+    button,label{font-size:.875rem}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"../drone-viewer/three.module.js"}}</script>
+<main>
+  <div class="controls">
+    <button id="explode" type="button" disabled>Exploded View</button>
+    <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
+    <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
+    <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
+    <button id="reset" type="button" disabled>Reset view</button>
+    <button id="auto-rotate" type="button" aria-pressed="false" disabled>Auto-rotate</button>
+  </div>
+  <img id="poster" src="../hexacopter-build.webp" width="1920" height="1440" alt="The hexacopter frame and six motors during bench assembly">
+  <div id="viewport" role="img" aria-label="Interactive agricultural hexacopter assembly"></div>
+  <p id="status" role="status">Loading assembly…</p>
+</main>
+<script type="module" src="viewer.js"></script>
+</html>

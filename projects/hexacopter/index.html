@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A six-rotor aircraft in development for targeted crop watering at Cornell Autonomous Drone.">
+  <meta name="theme-color" content="#1b1e22" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
+  <title>Agricultural Hexacopter | Alexander Barry</title>
+  <link rel="stylesheet" href="../../assets/style.css?v=23">
+  <script src="../../assets/back-navigation.js" defer></script>
+</head>
+<body class="drone-page">
+  <a class="skip-link" href="#project-details">Skip to project details</a>
+  <a class="page-back" href="../" aria-label="Back to all projects">←</a>
+  <main id="main" class="drone-project">
+    <section class="drone-stage" aria-label="Interactive hexacopter assembly">
+      <iframe src="../../assets/hexacopter-viewer/index.html" title="Agricultural hexacopter CAD viewer"></iframe>
+    </section>
+    <article class="shell drone-sheet">
+      <a class="drone-sheet-tab" href="#project-details">Project details</a>
+      <div id="project-details" class="detail drone-sheet-content">
+        <header>
+          <p class="eyebrow">Cornell Autonomous Drone · In development</p>
+          <h1 class="detail-title">Agricultural Hexacopter</h1>
+          <p class="detail-lede">I’m leading a team at CUAD developing a hexacopter for targeted crop watering. The goal is to carry a tank of water across a field and use image detection from an onboard camera to pick out where to spray. I manage the engineering team and lead the design work across the airframe, payload, and camera mount.</p>
+        </header>
+
+        <section aria-labelledby="frame-heading">
+          <h2 id="frame-heading" class="drone-finished-heading">Putting the frame together</h2>
+          <p>The frame has six carbon-fiber tube arms held between two center plates. Four legs keep the underside clear for the tank and pump. This is what the frame looked like on the bench after the arms and motors went on.</p>
+          <figure class="drone-photo drone-build-photo">
+            <img src="../../assets/hexacopter-build.webp" width="1920" height="1440" alt="Six motors mounted on the carbon-fiber frame during the bench build" loading="lazy">
+            <figcaption>Airframe during assembly, with the motors and landing gear installed.</figcaption>
+          </figure>
+        </section>
+
+        <section class="drone-section" aria-labelledby="payload-heading">
+          <h2 id="payload-heading" class="drone-finished-heading">Fitting the tank and camera</h2>
+          <p>The tank hangs below the frame. A strap runs through two slots in the lower plate, and the tank sits with its cap and pump facing down. Getting those pieces into the same model made it easier to see how much room the payload takes up between the legs.</p>
+          <p>The camera sits on an angled bracket at the front so it can see the ground ahead. I pulled the frame, tank, and camera into one model to check the layout. The viewer shows simplified motors and propellers.</p>
+        </section>
+
+        <!-- Future media goes here once there is a spraying test or simulation to show. -->
+        <a class="section-link" href="#main">Back to the assembly</a>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer shell">Alexander Barry</footer>
+</body>
+</html>
