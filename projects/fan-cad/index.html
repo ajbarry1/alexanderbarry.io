@@ -7,18 +7,16 @@
   <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
   <meta name="description" content="Reverse engineering a Honeywell tabletop fan in Autodesk Fusion, from the tilt stand to the curved blades.">
   <title>Honeywell Fan CAD Model | Alexander Barry</title>
-  <link rel="stylesheet" href="../../assets/style.css?v=22">
+  <link rel="stylesheet" href="../../assets/style.css?v=24">
   <script src="../../assets/back-navigation.js" defer></script>
+  <script src="../../assets/fan-viewer/comparison.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <a class="page-back" href="../" aria-label="Back to all projects">←</a>
   <main id="main">
-    <section class="assembly-stage fan-stage" aria-label="Interactive fan model">
-      <div>
-        <p class="fan-stage-title">Interactive fan model</p>
-        <p>Fusion assembly pending.</p>
-      </div>
+    <section class="assembly-stage" aria-label="Interactive fan model">
+      <iframe src="../../assets/fan-viewer/index.html" title="Honeywell fan CAD viewer"></iframe>
     </section>
     <article class="shell assembly-sheet">
       <a class="assembly-sheet-tab" href="#project-details">Project details</a>
@@ -45,7 +43,16 @@
 
         <section class="fan-media-section" aria-labelledby="fan-comparison-title">
           <h2 id="fan-comparison-title">CAD and real fan</h2>
-          <div class="fan-media-slot fan-comparison-slot">Matched CAD and product images pending.</div>
+          <figure class="fan-comparison">
+            <div class="fan-comparison-labels" aria-hidden="true"><span>Fusion model</span><span>Product photo</span></div>
+            <div class="fan-comparison-stage">
+              <img src="../../assets/fan-viewer/fan-reference.webp" width="1000" height="1000" alt="Honeywell TurboForce fan product photo" loading="lazy">
+              <img class="fan-comparison-cad" src="../../assets/fan-viewer/fan-render.webp" width="1000" height="1000" alt="Fusion model from a similar angle" loading="lazy">
+              <div class="fan-comparison-divider" aria-hidden="true"><span>↔</span></div>
+              <input type="range" min="0" max="100" value="50" aria-label="Amount of the Fusion model shown">
+            </div>
+            <figcaption>Drag to compare the two views. <a href="https://images-na.ssl-images-amazon.com/images/I/71pMktGGyRL._SL1500_.jpg">Product photo source</a></figcaption>
+          </figure>
         </section>
 
         <section class="fan-media-section" aria-labelledby="fan-views-title">

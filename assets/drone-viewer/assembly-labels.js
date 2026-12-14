@@ -15,6 +15,10 @@ function contains(rect, {x, y}) {
   return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
 }
 
+function clearance(a, b) {
+  return Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom);
+}
+
 function cross(a, b, c) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
@@ -75,7 +79,14 @@ function placeLabel(label, size, viewport, occupied, textBlocks, callouts, pick)
         if (length > maxLeaderLength ||
             callouts.some(other => segmentsIntersect(line, other)) ||
             textBlocks.some(other => lineHitsRect(line, other))) continue;
-        return {rect, line, length, angle, direction};
+        const room = Math.min(rect.left - viewport.left, viewport.right - rect.right,
+          rect.top - viewport.top, viewport.bottom - rect.bottom,
+          ...occupied.filter(other => other !== screen).map(other => clearance(rect, other)));
+        const visibleNeighbors = [-5, 5].filter(delta =>
+          pick({x: start.x + dy * delta, y: start.y + dx * delta}) === part).length;
+        const clarity = .48 + .52 * THREE.MathUtils.smoothstep(room, 4, 20);
+        const opacity = clarity * (.6 + .2 * visibleNeighbors);
+        return {rect, line, length, angle, direction, opacity};
       }
     }
   }
@@ -116,13 +127,12 @@ export function createAssemblyLabels(host, toolbar, components) {
     return {...component, corners, screen: {}};
   });
 
-  const labels = parts.map(part => {
+  const labels = parts.filter(part => part.name).map(part => {
     const text = document.createElement('span');
     const leader = document.createElement('span');
     text.className = 'assembly-label';
     leader.className = 'assembly-label-line';
     text.textContent = part.name;
-    text.hidden = leader.hidden = true;
     layer.append(leader, text);
     return {part, text, leader, direction: null};
   });
@@ -132,7 +142,6 @@ export function createAssemblyLabels(host, toolbar, components) {
   let pointer, press, tap, tappedPart, lastUpdate = -Infinity;
   let lastPointer, lastSeparation, lastWidth, lastHeight, lastToolbarHeight, lastZoom;
   const lastView = new THREE.Matrix4();
-  let activeLabels = [];
 
   function pointerPosition(event) {
     const box = host.getBoundingClientRect();
@@ -159,9 +168,13 @@ export function createAssemblyLabels(host, toolbar, components) {
   return (camera, separation, time) => {
     const opacity = THREE.MathUtils.smoothstep(separation, .5, .78);
     const hidden = opacity === 0;
-    if (layer.hidden !== hidden) layer.hidden = hidden;
+    const changed = layer.hidden !== hidden;
+    if (changed) layer.hidden = hidden;
     if (hidden) {
       if (!readout.hidden) readout.hidden = true;
+      if (changed) {
+        for (const {text, leader} of labels) text.style.opacity = leader.style.opacity = 0;
+      }
       tap = tappedPart = undefined;
       lastSeparation = undefined;
       return;
@@ -225,22 +238,15 @@ export function createAssemblyLabels(host, toolbar, components) {
     const candidates = selectedLabel
       ? [selectedLabel, ...automaticLabels.filter(label => label !== selectedLabel)]
       : automaticLabels;
-    for (const {text, leader} of activeLabels) text.hidden = leader.hidden = true;
-    activeLabels = [];
-
-    for (const label of candidates) label.text.hidden = false;
+    const activeLabels = new Set();
     const sizes = candidates.map(({text}) => ({width: text.offsetWidth, height: text.offsetHeight}));
     let selectedVisible = false;
     candidates.forEach((label, index) => {
       const {text, leader, part} = label;
-      if (!overlaps(part.screen, viewport, 0)) {
-        text.hidden = true;
-        return;
-      }
+      if (!overlaps(part.screen, viewport, 0)) return;
       const placement = placeLabel(label, sizes[index], viewport, occupied, textBlocks, callouts, pick);
-      text.hidden = leader.hidden = !placement;
       if (!placement) return;
-      const {rect, line, length, angle, direction} = placement;
+      const {rect, line, length, angle, direction, opacity: visibility} = placement;
       label.direction = direction;
       text.style.transform = `translate(${rect.left}px, ${rect.top}px)`;
       leader.style.width = `${length}px`;
@@ -248,10 +254,15 @@ export function createAssemblyLabels(host, toolbar, components) {
       occupied.push(rect);
       textBlocks.push(rect);
       callouts.push(line);
-      activeLabels.push(label);
+      text.style.opacity = visibility;
+      leader.style.opacity = visibility * .7;
+      activeLabels.add(label);
       if (label === selectedLabel) selectedVisible = true;
     });
-    readout.hidden = !selected || selectedVisible;
+    for (const label of labels) {
+      if (!activeLabels.has(label)) label.text.style.opacity = label.leader.style.opacity = 0;
+    }
+    readout.hidden = !selectedLabel || selectedVisible;
     if (!readout.hidden) readout.textContent = selected.name;
   };
 }

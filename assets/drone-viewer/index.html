@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quadcopter CAD comparison</title>
+<link rel="stylesheet" href="../assembly-labels.css">
 <style>
   :root{
     color-scheme:dark;
@@ -30,18 +31,6 @@
   }
   #viewport{position:absolute;inset:0;overflow:hidden}
   canvas{display:block;touch-action:none}
-  .assembly-labels{position:absolute;inset:0;pointer-events:none}
-  .assembly-label,.assembly-label-line{position:absolute;top:0;left:0}
-  .assembly-label{
-    padding:.18rem .4rem;border-radius:2px;
-    background:var(--control);color:var(--foreground);font:600 .75rem/1.3 system-ui;
-    white-space:nowrap;
-  }
-  .assembly-label-line{height:1px;background:var(--secondary);opacity:.65;transform-origin:0 50%}
-  .controls .assembly-part-readout{
-    padding:.25rem .5rem;background:var(--control);color:var(--foreground);border-radius:2px;
-    font:600 .75rem/1.3 system-ui;pointer-events:none;
-  }
   .controls{
     position:absolute;z-index:1;top:4rem;
     left:max(1.75rem,calc((100% - 75rem)/2));
@@ -88,12 +77,13 @@ const toggle=document.querySelector('#explode'), reset=document.querySelector('#
 const zoomOut=document.querySelector('#zoom-out'), zoomIn=document.querySelector('#zoom-in');
 const autoRotate=document.querySelector('#auto-rotate');
 try {
-  const [THREE, { OrbitControls }, { addCompleteParts }, { createAssemblyLabels }, response] =
+  const [THREE, { OrbitControls }, { addCompleteParts }, { createAssemblyLabels }, { createAssemblyTransition, reserveScrollGutters }, response] =
     await Promise.all([
       import('three'),
       import('./OrbitControls.js?v=23'),
       import('./complete.js?v=23'),
-      import('./assembly-labels.js?v=23'),
+      import('./assembly-labels.js?v=25'),
+      import('../assembly-transition.js'),
       fetch('./mesh.json?v=23', { signal: AbortSignal.timeout(20000) }),
     ]);
   if (!response.ok) throw Error('Model data is unavailable');
@@ -325,6 +315,7 @@ try {
   scene.add(camera);
   const controls=new OrbitControls(camera,renderer.domElement);
   let current=0, target=0;
+  const separationMotion=createAssemblyTransition();
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const idleDelay=3000;
   let interacting=false, resumeAt=0, previousTime;
@@ -341,17 +332,7 @@ try {
   controls.enablePan=false;
   controls.minZoom=.4;
   controls.maxZoom=4;
-  const wheelRay=new THREE.Raycaster();
-  const wheelPointer=new THREE.Vector2();
-  renderer.domElement.addEventListener('wheel',event=>{
-    const rect=renderer.domElement.getBoundingClientRect();
-    wheelPointer.set(
-      2*(event.clientX-rect.left)/rect.width-1,
-      1-2*(event.clientY-rect.top)/rect.height
-    );
-    wheelRay.setFromCamera(wheelPointer,camera);
-    if(!wheelRay.intersectObjects(items,true).length) event.stopImmediatePropagation();
-  },{capture:true,passive:true});
+  reserveScrollGutters(renderer.domElement);
   controls.autoRotateSpeed=.75;
   controls.addEventListener('start',()=>{
     interacting=true;
@@ -398,9 +379,15 @@ try {
   new ResizeObserver(resize).observe(host);
   resize();
   resetCamera();
-  function update(value){deferOrbit();target=value;slider.value=Math.round(value*100);toggle.textContent=value>0?'Normal View':'Exploded View';}
+  function update(value,animate=false){
+    deferOrbit();
+    target=value;
+    separationMotion.move(value,animate&&!reduced.matches);
+    slider.value=Math.round(value*100);
+    toggle.textContent=value>0?'Normal View':'Exploded View';
+  }
   slider.addEventListener('input',()=>update(Number(slider.value)/100));
-  toggle.addEventListener('click',()=>update(target>0?0:1));
+  toggle.addEventListener('click',()=>update(target>0?0:1,true));
   function zoomBy(factor){
     deferOrbit();
     camera.zoom=THREE.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom);
@@ -420,8 +407,7 @@ try {
     const elapsed=previousTime===undefined?0:Math.min((time-previousTime)/1000,.05);
     previousTime=time;
     const orbit=autoRotateEnabled&&!interacting&&performance.now()>=resumeAt;
-    current=reduced.matches?target:current+(target-current)*.15;
-    if(Math.abs(current-target)<.001) current=target;
+    current=separationMotion.sample(time);
     if(orbit&&current===0&&target===0){
       for(const {spin,handedness} of propellers) spin.rotation.y+=elapsed*2.6*handedness;
     }
