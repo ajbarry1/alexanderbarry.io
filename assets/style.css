@@ -380,20 +380,35 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
 .project-prose figcaption { margin-top: .75rem; color: var(--muted); font-size: .9rem; }
 .figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .75rem; }
 
-.fan-study {
+.fan-study { margin-top: clamp(1.75rem, 5vw, 3rem); }
+.fan-wireframes, .fan-notes {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   align-items: start;
   gap: var(--grid-gap);
-  margin-top: clamp(1.75rem, 5vw, 3rem);
 }
-.fan-reference img { width: 100%; border-radius: 3px; }
-.fan-reference figcaption, .fan-views figcaption {
+.fan-wireframe-image {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.fan-wireframe-image > img { display: block; width: 100%; height: auto; }
+.fan-wireframe-image > .fan-wireframe-inset {
+  position: absolute;
+  right: 3%;
+  bottom: 4%;
+  width: 25%;
+  border-radius: 2px;
+}
+.fan-wireframes figcaption, .fan-views figcaption {
   margin-top: .55rem;
   color: var(--muted);
   font-size: .875rem;
 }
-.fan-notes, .fan-notes h2:first-child { margin: 0; }
+.fan-notes { margin-top: clamp(1.25rem, 3vw, 2rem); }
+.fan-notes > .project-prose, .fan-notes h2:first-child { margin: 0; }
 .fan-media-section {
   margin-top: clamp(2rem, 5vw, 3.5rem);
   padding-top: 1.25rem;
@@ -467,10 +482,6 @@ a:focus-visible { outline: 3px solid var(--blue); outline-offset: 5px; }
   background: white;
   border-radius: 3px;
 }
-@media (max-width: 44rem) {
-  .fan-study { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 50rem) {
   .hero { grid-template-columns: 1fr; }
   .hero h1 { font-size: clamp(2.6rem, 8.5vw, 4.6rem); }

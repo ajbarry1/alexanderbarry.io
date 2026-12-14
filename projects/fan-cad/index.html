@@ -7,16 +7,17 @@
   <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
   <meta name="description" content="I took apart my Honeywell desk fan and modeled its housing, tilt stand, and three-blade impeller in Autodesk Fusion.">
   <title>Honeywell Fan CAD Model | Alexander Barry</title>
-  <link rel="stylesheet" href="../../assets/style.css?v=26">
+  <link rel="stylesheet" href="../../assets/style.css?v=34">
+  <link rel="stylesheet" href="../../assets/cad-toolbar.css">
   <script src="../../assets/back-navigation.js" defer></script>
   <script src="../../assets/fan-viewer/comparison.js?v=2" defer></script>
 </head>
-<body>
+<body class="cad-project-page">
   <a class="skip-link" href="#main">Skip to content</a>
   <a class="page-back" href="../" aria-label="Back to all projects">←</a>
   <main id="main">
     <section class="assembly-stage" aria-label="Interactive fan model">
-      <iframe src="../../assets/fan-viewer/index.html?v=3" title="Honeywell fan CAD viewer"></iframe>
+      <iframe src="../../assets/fan-viewer/index.html?v=4" title="Honeywell fan CAD viewer"></iframe>
     </section>
     <article class="shell assembly-sheet">
       <a class="assembly-sheet-tab" href="#project-details">Project details</a>
@@ -28,16 +29,31 @@
         </header>
 
         <section class="fan-study" aria-label="How I modeled the fan">
-          <figure class="fan-reference">
-            <img src="../../assets/project-media/fan-cad.png" width="697" height="855" alt="Front and rear Fusion renders and wireframes, with photos of the Honeywell fan below for comparison">
-            <figcaption>My original Fusion renders and wireframes, with photos of the fan I took apart.</figcaption>
-          </figure>
-          <div class="project-prose fan-notes">
-            <h2>Where I started</h2>
-            <p>I used the circular opening to lay out the housing and the two side pivots to line up the fan head with the stand. With the grille off, I could see how far the blade hub sat inside the housing and where it fit onto the motor shaft.</p>
-
-            <h2>Modeling the blades</h2>
-            <p>The blades took me the longest. Each one curves around the hub and changes angle from root to tip. I drew sections along the blade and lofted between them in Fusion. I tried a few different guide curves before the loft followed the outline I wanted while keeping the twist in the sections.</p>
+          <div class="fan-wireframes">
+            <figure>
+              <div class="fan-wireframe-image">
+                <img src="../../assets/fan-viewer/wireframe-front.webp" width="1440" height="1080" alt="Visible-edge CAD drawing of the fan from the front" loading="lazy">
+                <img class="fan-wireframe-inset" src="../../assets/fan-viewer/bench-front.webp" width="669" height="865" alt="Front photo of the original Honeywell fan" loading="lazy">
+              </div>
+              <figcaption>Front grille and tilt stand</figcaption>
+            </figure>
+            <figure>
+              <div class="fan-wireframe-image">
+                <img src="../../assets/fan-viewer/wireframe-rear.webp" width="1440" height="1080" alt="Visible-edge CAD drawing of the fan from the rear" loading="lazy">
+                <img class="fan-wireframe-inset" src="../../assets/fan-viewer/bench-rear.webp" width="619" height="804" alt="Rear photo of the original Honeywell fan" loading="lazy">
+              </div>
+              <figcaption>Rear housing and speed dial</figcaption>
+            </figure>
+          </div>
+          <div class="fan-notes">
+            <div class="project-prose">
+              <h2>Where I started</h2>
+              <p>I used the circular opening to lay out the housing and the two side pivots to line up the fan head with the stand. With the grille off, I could see how far the blade hub sat inside the housing and where it fit onto the motor shaft.</p>
+            </div>
+            <div class="project-prose">
+              <h2>Modeling the blades</h2>
+              <p>The blades took me the longest. Each one curves around the hub and changes angle from root to tip. I drew sections along the blade and lofted between them in Fusion. I tried a few different guide curves before the loft followed the outline I wanted while keeping the twist in the sections.</p>
+            </div>
           </div>
         </section>
 

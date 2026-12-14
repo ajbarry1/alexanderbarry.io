@@ -1,0 +1,75 @@
+:root {
+  --cad-toolbar-inset: max(.5rem, calc((100% - 75rem) / 2));
+  --cad-toolbar-top: .75rem;
+  --cad-toolbar-height: 2.5rem;
+  --cad-toolbar-gap: .375rem;
+}
+
+.cad-project-page .page-back {
+  top: var(--cad-toolbar-top);
+  left: var(--cad-toolbar-inset);
+  width: var(--cad-toolbar-height);
+  height: var(--cad-toolbar-height);
+}
+
+.controls {
+  position: absolute;
+  z-index: 1;
+  top: var(--cad-toolbar-top);
+  left: calc(var(--cad-toolbar-inset) + var(--cad-toolbar-height) + var(--cad-toolbar-gap));
+  right: var(--cad-toolbar-inset);
+  display: flex;
+  align-items: center;
+  gap: var(--cad-toolbar-gap);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.controls > :is(button, label) {
+  flex: none;
+  min-height: var(--cad-toolbar-height);
+  pointer-events: auto;
+}
+
+.controls > button:not(#explode) { min-width: var(--cad-toolbar-height); }
+.cad-control-icon { display: none; }
+
+@media (max-width: 48rem) {
+  .controls > .assembly-part-readout {
+    position: absolute;
+    top: calc(100% + var(--cad-toolbar-gap));
+    left: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .controls > :is(#reset, #auto-rotate) .cad-control-text { display: none; }
+  .cad-control-icon { display: inline; }
+}
+
+@media (max-width: 37rem) {
+  .controls { column-gap: .25rem; }
+  .controls > button { padding: .25rem; font-size: .875rem; }
+  .controls > button:not(#explode) { min-width: 2rem; }
+  .controls > #explode { inline-size: 7rem; }
+  .controls > label { flex: 0 1 4.5rem; min-width: 2.5rem; padding: .25rem; }
+  .controls > label .cad-control-text { display: none; }
+  .controls > label input { width: 100%; min-width: 0; margin-inline: 0; }
+}
+
+@media (max-width: 23.5rem) {
+  .controls { column-gap: .1875rem; }
+  .controls > button:not(#explode) { min-width: 1.875rem; }
+  .controls > #explode { inline-size: 6.5rem; }
+}
+
+@media (max-width: 21.75rem) {
+  .controls > button:not(#explode) { min-width: 1.5rem; }
+  .controls > #explode { inline-size: 6.125rem; font-size: .8125rem; }
+  .controls > label { min-width: 2rem; }
+}
+
+@media (max-width: 19rem) {
+  .controls { overflow-x: auto; scrollbar-width: none; }
+  .controls :focus-visible { outline-offset: -2px; }
+}

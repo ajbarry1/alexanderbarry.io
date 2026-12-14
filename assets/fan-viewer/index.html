@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Honeywell fan CAD</title>
 <link rel="stylesheet" href="../assembly-labels.css">
+<link rel="stylesheet" href="../cad-toolbar.css">
 <style>
   :root{
     color-scheme:dark;
@@ -33,15 +34,7 @@
   #poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   #status{padding:.3rem .55rem;background:var(--control);border-radius:3px;max-width:calc(100% - 3.5rem)}
   canvas{display:block;touch-action:none}
-  .controls{
-    position:absolute;z-index:1;top:4rem;
-    left:max(1.75rem,calc((100% - 75rem)/2));
-    right:max(1.75rem,calc((100% - 75rem)/2));
-    display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;
-    pointer-events:none;
-  }
-  .controls > *{pointer-events:auto}
-  button,label{min-height:2.5rem;border-radius:3px}
+  button,label{border-radius:3px}
   button{padding:.45rem .75rem;border:1px solid var(--control-line);background:var(--control);color:inherit;font:inherit}
   #explode{inline-size:8.5rem;flex:none;background:var(--action);border-color:var(--action);color:white}
   #auto-rotate[aria-pressed="true"]{border-color:var(--accent)}
@@ -55,24 +48,20 @@
   label input{width:clamp(4rem,10vw,8rem);accent-color:var(--accent)}
   #status{position:absolute;left:1.75rem;bottom:.75rem;margin:0;color:var(--secondary)}
   #status.ready{width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  @media(max-width:570px){
-    .controls{left:1rem;right:1rem}
-    button,label{font-size:.875rem}
-  }
 </style>
 <script type="importmap">{"imports":{"three":"../drone-viewer/three.module.js"}}</script>
-<main data-assembly="./assembly.bin.gz?v=3">
+<main data-assembly="./assembly.bin.gz?v=3" data-impeller="blades" data-impeller-pivot="0,0,152.4">
   <div class="controls">
     <button id="explode" type="button" disabled>Exploded View</button>
-    <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
+    <label><span class="cad-control-text">Separation</span><input id="spread" type="range" aria-label="Separation" min="0" max="100" value="0" disabled></label>
     <button id="zoom-out" type="button" aria-label="Zoom out" disabled>−</button>
     <button id="zoom-in" type="button" aria-label="Zoom in" disabled>+</button>
-    <button id="reset" type="button" disabled>Reset view</button>
-    <button id="auto-rotate" type="button" aria-pressed="false" disabled>Auto-rotate</button>
+    <button id="reset" type="button" aria-label="Reset view" title="Reset view" disabled><span class="cad-control-text">Reset view</span><span class="cad-control-icon" aria-hidden="true">↺</span></button>
+    <button id="auto-rotate" type="button" aria-label="Auto-rotate" title="Auto-rotate" aria-pressed="false" disabled><span class="cad-control-text">Auto-rotate</span><span class="cad-control-icon" aria-hidden="true">⟳</span></button>
   </div>
   <img id="poster" src="compare-front-cad.webp?v=2" width="1200" height="1200" alt="Assembled Honeywell fan CAD render">
   <div id="viewport" role="img" aria-label="Interactive Honeywell fan assembly"></div>
   <p id="status" role="status">Loading assembly…</p>
 </main>
-<script type="module" src="../hexacopter-viewer/viewer.js?v=6"></script>
+<script type="module" src="../hexacopter-viewer/viewer.js?v=7"></script>
 </html>

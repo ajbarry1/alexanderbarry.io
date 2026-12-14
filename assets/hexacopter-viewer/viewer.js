@@ -8,9 +8,10 @@ const zoomIn = document.querySelector('#zoom-in');
 const reset = document.querySelector('#reset');
 const autoRotate = document.querySelector('#auto-rotate');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const { assembly, impeller, impellerPivot } = document.querySelector('main').dataset;
 
 async function readAssembly() {
-  const response = await fetch(document.querySelector('main').dataset.assembly ?? './assembly.bin.gz?v=5', {
+  const response = await fetch(assembly ?? './assembly.bin.gz?v=5', {
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw Error('Model data is unavailable');
@@ -89,7 +90,7 @@ async function loadViewer() {
       const component = new THREE.Group();
       component.add(mesh);
       component.userData.rotor = { spin: mesh, radius: rotor.radius };
-      rotors.push({ spin: mesh, direction: rotor.direction });
+      rotors.push({ spin: mesh, axis: new THREE.Vector3(0, 1, 0), speed: 2.6 * rotor.direction });
       mesh = component;
     } else if (group) {
       const existing = componentGroups.get(group);
@@ -116,6 +117,20 @@ async function loadViewer() {
     } else {
       parts.push({ mesh, offset, name, automatic, labelReach });
     }
+  }
+
+  const bladeGroup = componentGroups.get(impeller);
+  if (bladeGroup) {
+    const spin = new THREE.Group();
+    const pivot = toWorld(impellerPivot.split(',').map(Number));
+    spin.position.copy(pivot);
+    for (const blade of [...bladeGroup.children]) {
+      blade.position.sub(pivot);
+      spin.add(blade);
+    }
+    bladeGroup.add(spin);
+    // The fan shaft runs front to back, perpendicular to the drone rotor axes.
+    rotors.push({ spin, axis: new THREE.Vector3(0, 0, 1), speed: Math.PI / 3 });
   }
 
   const decal = data.view?.decal;
@@ -202,7 +217,7 @@ async function loadViewer() {
   let separation = 0;
   let lastFrame = performance.now();
   let resumeAt = lastFrame + 3000;
-  let rotate = !reducedMotion && (data.view?.autoRotate ?? true);
+  let rotate = !reducedMotion && (Boolean(bladeGroup) || (data.view?.autoRotate ?? true));
   let interacting = false;
   let aspect = 1;
 
@@ -296,7 +311,7 @@ async function loadViewer() {
     }
     controls.autoRotate = rotate && !interacting && separation === 0 && target === 0 && now >= resumeAt;
     if (controls.autoRotate) {
-      for (const { spin, direction } of rotors) spin.rotation.y += 2.6 * direction * elapsed;
+      for (const { spin, axis, speed } of rotors) spin.rotateOnAxis(axis, speed * elapsed);
     }
     controls.update(elapsed);
     renderer.render(scene, camera);
