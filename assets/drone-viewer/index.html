@@ -397,7 +397,7 @@ try {
     previousTime=time;
     const orbit=autoRotateEnabled&&!interacting&&performance.now()>=resumeAt;
     current=separationMotion.sample(time);
-    if(orbit&&current===0&&target===0){
+    if(autoRotateEnabled&&!interacting&&current===0&&target===0){
       for(const {spin,handedness} of propellers) spin.rotation.y+=elapsed*2.6*handedness;
     }
     items.forEach((mesh,i)=>{

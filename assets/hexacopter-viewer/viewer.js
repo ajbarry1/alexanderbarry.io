@@ -309,8 +309,9 @@ async function loadViewer() {
       separate(separation);
       fit();
     }
-    controls.autoRotate = rotate && !interacting && separation === 0 && target === 0 && now >= resumeAt;
-    if (controls.autoRotate) {
+    const canSpin = rotate && !interacting && separation === 0 && target === 0;
+    controls.autoRotate = canSpin && now >= resumeAt;
+    if (canSpin) {
       for (const { spin, axis, speed } of rotors) spin.rotateOnAxis(axis, speed * elapsed);
     }
     controls.update(elapsed);
