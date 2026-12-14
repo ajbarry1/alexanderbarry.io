@@ -10,7 +10,7 @@ const autoRotate = document.querySelector('#auto-rotate');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function readAssembly() {
-  const response = await fetch('./assembly.bin.gz?v=2', { signal: AbortSignal.timeout(20000) });
+  const response = await fetch('./assembly.bin.gz?v=3', { signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw Error('Model data is unavailable');
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
   const data = await new Response(stream).arrayBuffer();
