@@ -61,7 +61,7 @@
   }
 </style>
 <script type="importmap">{"imports":{"three":"../drone-viewer/three.module.js"}}</script>
-<main data-assembly="./assembly.bin.gz?v=2">
+<main data-assembly="./assembly.bin.gz?v=3">
   <div class="controls">
     <button id="explode" type="button" disabled>Exploded View</button>
     <label>Separation <input id="spread" type="range" min="0" max="100" value="0" disabled></label>
@@ -70,9 +70,9 @@
     <button id="reset" type="button" disabled>Reset view</button>
     <button id="auto-rotate" type="button" aria-pressed="false" disabled>Auto-rotate</button>
   </div>
-  <img id="poster" src="fan-render.webp" width="1000" height="1000" alt="Assembled Honeywell fan CAD render">
+  <img id="poster" src="compare-front-cad.webp" width="1200" height="1200" alt="Assembled Honeywell fan CAD render">
   <div id="viewport" role="img" aria-label="Interactive Honeywell fan assembly"></div>
   <p id="status" role="status">Loading assembly…</p>
 </main>
-<script type="module" src="../hexacopter-viewer/viewer.js?v=5"></script>
+<script type="module" src="../hexacopter-viewer/viewer.js?v=6"></script>
 </html>

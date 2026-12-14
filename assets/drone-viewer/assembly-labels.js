@@ -48,7 +48,10 @@ function placeLabel(label, size, viewport, occupied, textBlocks, callouts, pick)
     directions.unshift(...directions.splice(directions.findIndex(([x, y]) =>
       x === label.direction[0] && y === label.direction[1]), 1));
   }
-  for (const row of anchorRows) {
+  const reach = part.labelReach ?? maxLeaderLength;
+  const gaps = reach > maxLeaderLength ? [leaderGap, 28, 46, 70] : [leaderGap];
+  const rows = reach > maxLeaderLength ? [...anchorRows, .1, .9] : anchorRows;
+  for (const row of rows) {
     for (const direction of directions) {
       const [dx, dy] = direction;
       const x = dx ? (dx > 0 ? screen.right : screen.left)
@@ -56,8 +59,8 @@ function placeLabel(label, size, viewport, occupied, textBlocks, callouts, pick)
       const y = dy ? (dy > 0 ? screen.bottom : screen.top)
         : Math.round(THREE.MathUtils.lerp(screen.top, screen.bottom, row));
       let start;
-      for (const offset of leaderOffsets) {
-        const end = {x: x + dx * leaderGap + dy * offset, y: y + dy * leaderGap + dx * offset};
+      for (const [gap, offset] of gaps.flatMap(gap => leaderOffsets.map(offset => [gap, offset]))) {
+        const end = {x: x + dx * gap + dy * offset, y: y + dy * gap + dx * offset};
         const left = end.x - size.width * (1 - dx) / 2;
         const top = end.y - size.height * (1 - dy) / 2;
         const rect = {left, top, right: left + size.width, bottom: top + size.height};
@@ -68,7 +71,7 @@ function placeLabel(label, size, viewport, occupied, textBlocks, callouts, pick)
 
         if (!start) {
           const span = dx ? screen.right - screen.left : screen.bottom - screen.top;
-          start = [2, span * .12, span * .26, span * .42]
+          start = [2, span * .12, span * .26, span * .42, span * .6]
             .map(inset => ({x: x - dx * inset, y: y - dy * inset}))
             .find(anchor => contains(viewport, anchor) && pick(anchor) === part);
           if (!start) break;
@@ -76,7 +79,7 @@ function placeLabel(label, size, viewport, occupied, textBlocks, callouts, pick)
         const line = {start, end};
         const angle = Math.atan2(end.y - start.y, end.x - start.x);
         const length = Math.hypot(end.x - start.x, end.y - start.y);
-        if (length > maxLeaderLength ||
+        if (length > reach ||
             callouts.some(other => segmentsIntersect(line, other)) ||
             textBlocks.some(other => lineHitsRect(line, other))) continue;
         const room = Math.min(rect.left - viewport.left, viewport.right - rect.right,
@@ -138,7 +141,8 @@ export function createAssemblyLabels(host, toolbar, components) {
   });
   const partsByObject = new Map(parts.map(part => [part.object, part]));
   const labelsByPart = new Map(labels.map(label => [label.part, label]));
-  const automaticLabels = labels.filter(label => label.part.automatic);
+  const automaticLabels = labels.filter(label => label.part.automatic)
+    .sort((a, b) => (b.part.labelReach ?? 0) - (a.part.labelReach ?? 0));
   let pointer, press, tap, tappedPart, lastUpdate = -Infinity;
   let lastPointer, lastSeparation, lastWidth, lastHeight, lastToolbarHeight, lastZoom;
   const lastView = new THREE.Matrix4();

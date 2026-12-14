@@ -10,7 +10,7 @@ const autoRotate = document.querySelector('#auto-rotate');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function readAssembly() {
-  const response = await fetch(document.querySelector('main').dataset.assembly ?? './assembly.bin.gz?v=4', {
+  const response = await fetch(document.querySelector('main').dataset.assembly ?? './assembly.bin.gz?v=5', {
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw Error('Model data is unavailable');
@@ -36,7 +36,7 @@ async function loadViewer() {
     import('three'),
     import('../drone-viewer/OrbitControls.js'),
     import('../assembly-transition.js'),
-    import('../drone-viewer/assembly-labels.js?v=25'),
+    import('../drone-viewer/assembly-labels.js?v=26'),
     readAssembly(),
   ]);
 
@@ -63,7 +63,8 @@ async function loadViewer() {
   const toWorld = ([x, y, z]) => new THREE.Vector3(x, z, -y);
   const componentGroups = new Map();
   const parts = [];
-  for (const { color, move, positions, indices, strapExtension, name, automatic, group } of data.parts) {
+  const rotors = [];
+  for (const { color, move, positions, indices, strapExtension, name, automatic, group, rotor, labelReach } of data.parts) {
     const coords = new Float32Array(positions.length);
     // Convert STEP's Z-up millimeters to the viewer's Y-up axes.
     for (let i = 0; i < coords.length; i += 3) {
@@ -81,7 +82,16 @@ async function loadViewer() {
       }));
     }
     let mesh = new THREE.Mesh(geometry, materials.get(color));
-    if (group) {
+    if (rotor) {
+      const pivot = toWorld(rotor.pivot);
+      geometry.translate(-pivot.x, -pivot.y, -pivot.z);
+      mesh.position.copy(pivot);
+      const component = new THREE.Group();
+      component.add(mesh);
+      component.userData.rotor = { spin: mesh, radius: rotor.radius };
+      rotors.push({ spin: mesh, direction: rotor.direction });
+      mesh = component;
+    } else if (group) {
       const existing = componentGroups.get(group);
       if (existing) {
         existing.add(mesh);
@@ -102,10 +112,29 @@ async function loadViewer() {
         const height = base[3 * i + 1];
         stretch[i] = strapExtension * THREE.MathUtils.smoothstep(-height, 76, 170);
       }
-      parts.push({ mesh, offset, name, automatic, base, stretch });
+      parts.push({ mesh, offset, name, automatic, labelReach, base, stretch });
     } else {
-      parts.push({ mesh, offset, name, automatic });
+      parts.push({ mesh, offset, name, automatic, labelReach });
     }
+  }
+
+  const decal = data.view?.decal;
+  if (decal) {
+    const graphic = document.createElement('canvas');
+    graphic.width = 512;
+    graphic.height = 128;
+    const context = graphic.getContext('2d');
+    context.font = 'bold 96px Arial, sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillStyle = '#f3f2ee';
+    context.fillText(decal.text, 256, 64, 494);
+    const map = new THREE.CanvasTexture(graphic);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(...decal.size),
+      new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }));
+    badge.position.copy(toWorld(decal.center));
+    componentGroups.get(decal.group).add(badge);
   }
 
   const guideMaterial = new THREE.LineDashedMaterial({
@@ -154,8 +183,8 @@ async function loadViewer() {
   }
 
   const toolbar = document.querySelector('.controls');
-  const labels = createAssemblyLabels(host, toolbar, parts.map(({ mesh, name, automatic }) => ({
-    object: mesh, name, automatic,
+  const labels = createAssemblyLabels(host, toolbar, parts.map(({ mesh, name, automatic, labelReach }) => ({
+    object: mesh, name, automatic, labelReach,
   })));
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enablePan = false;
@@ -266,6 +295,9 @@ async function loadViewer() {
       fit();
     }
     controls.autoRotate = rotate && !interacting && separation === 0 && target === 0 && now >= resumeAt;
+    if (controls.autoRotate) {
+      for (const { spin, direction } of rotors) spin.rotation.y += 2.6 * direction * elapsed;
+    }
     controls.update(elapsed);
     renderer.render(scene, camera);
     labels(camera, separation, now);
