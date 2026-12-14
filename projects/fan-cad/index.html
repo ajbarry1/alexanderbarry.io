@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1b1e22" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f7f6f0" media="(prefers-color-scheme: light)">
-  <meta name="description" content="Reverse engineering a Honeywell tabletop fan in Autodesk Fusion, from the tilt stand to the curved blades.">
+  <meta name="description" content="I took apart my Honeywell desk fan and modeled its housing, tilt stand, and three-blade impeller in Autodesk Fusion.">
   <title>Honeywell Fan CAD Model | Alexander Barry</title>
   <link rel="stylesheet" href="../../assets/style.css?v=26">
   <script src="../../assets/back-navigation.js" defer></script>
@@ -24,26 +24,26 @@
         <header>
           <p class="eyebrow">Reverse engineering · 2025</p>
           <h1 class="detail-title">Honeywell Fan CAD Model</h1>
-          <p class="detail-lede">For a CAD assignment, I took apart the Honeywell fan in my dorm and rebuilt it in Autodesk Fusion. The housing and stand gave me a place to start. The twist in the blades took the most work.</p>
+          <p class="detail-lede">I took apart the Honeywell desk fan in my dorm and modeled it in Autodesk Fusion for a class project. I started with the housing and stand, then worked my way in to the motor and blades.</p>
         </header>
 
         <section class="fan-study" aria-label="How I modeled the fan">
           <figure class="fan-reference">
             <img src="../../assets/project-media/fan-cad.png" width="697" height="855" alt="Front and rear Fusion renders and wireframes, with photos of the Honeywell fan below for comparison">
-            <figcaption>My Fusion renders and wireframes above, the fan I measured below.</figcaption>
+            <figcaption>My original Fusion renders and wireframes, with photos of the fan I took apart.</figcaption>
           </figure>
           <div class="project-prose fan-notes">
-            <h2>Measuring the parts</h2>
-            <p>I took the fan apart to get at surfaces I couldn’t measure through the grille. The circular housing and the two side pivots gave me reference points for the head and stand. Having the impeller out on its own also made it easier to see where each blade meets the hub and how the shape changes toward the tip.</p>
+            <h2>Where I started</h2>
+            <p>I used the circular opening to lay out the housing and the two side pivots to line up the fan head with the stand. With the grille off, I could see how far the blade hub sat inside the housing and where it fit onto the motor shaft.</p>
 
-            <h2>Getting the blade shape right</h2>
-            <p>The hard part was following the blade’s curve in more than one direction. Its outline sweeps around the hub, and the surface twists as it moves out toward the tip. I worked through different spline shapes and used them as guide rails for a loft in Fusion. Adjusting the rails let me change the sweep while keeping the blade sections in place.</p>
+            <h2>Modeling the blades</h2>
+            <p>The blades took me the longest. Each one curves around the hub and changes angle from root to tip. I drew sections along the blade and lofted between them in Fusion. I tried a few different guide curves before the loft followed the outline I wanted while keeping the twist in the sections.</p>
           </div>
         </section>
 
         <section class="fan-media-section" aria-labelledby="fan-comparison-title">
-          <h2 id="fan-comparison-title">CAD and real fan</h2>
-          <p>Drag either divider to compare the Fusion model with the reference photo.</p>
+          <h2 id="fan-comparison-title">CAD vs. the real fan</h2>
+          <p>Drag either divider to compare the grille, the housing, and how the fan head sits in the stand.</p>
           <div class="fan-comparisons">
             <figure class="fan-comparison">
               <figcaption>Front view</figcaption>
@@ -69,23 +69,20 @@
         </section>
 
         <section class="fan-media-section" aria-labelledby="fan-views-title">
-          <h2 id="fan-views-title">CAD details</h2>
+          <h2 id="fan-views-title">How it fits together</h2>
+          <p>In the exploded view, the blades pull forward off the motor shaft, and the two pivot pins pull out to the sides. With the stand dropped away, you can see how the fan head is held in place and where it tilts.</p>
           <div class="figure-grid fan-views">
             <figure>
               <img src="../../assets/fan-viewer/compare-front-cad.webp?v=2" width="1200" height="1200" alt="Front grille and Honeywell badge on the center hub" loading="lazy">
-              <figcaption>Front grille and housing</figcaption>
+              <figcaption>Front grille with the fan head tilted up.</figcaption>
             </figure>
             <figure>
               <img src="../../assets/fan-viewer/compare-rear-cad.webp?v=2" width="1200" height="1200" alt="Rear intake grille, speed dial, and tilt pivot" loading="lazy">
-              <figcaption>Rear housing and tilt pivots</figcaption>
+              <figcaption>Rear grille, speed knob, and side pivot.</figcaption>
             </figure>
             <figure>
               <img src="../../assets/fan-viewer/detail-exploded.webp?v=2" width="1440" height="1080" alt="Fan parts separated on their assembly axes" loading="lazy">
-              <figcaption>Exploded assembly</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/fan-viewer/detail-blades.webp?v=2" width="1440" height="1080" alt="Isolated three-blade impeller and hub" loading="lazy">
-              <figcaption>Blade sweep and twist</figcaption>
+              <figcaption>Exploded view of the housing, impeller, motor, and stand.</figcaption>
             </figure>
           </div>
         </section>
